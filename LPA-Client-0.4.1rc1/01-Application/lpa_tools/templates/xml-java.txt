@@ -1,0 +1,131 @@
+    // Returns unvalidated request XML. Never sends or accepts a loan.
+    private record Attr(String uri,String prefix,String name,String source) {}
+    private record Spec(String uri,String prefix,String name,String repeat,String source,boolean omit,
+                        List<Spec> children,List<Attr> attrs) {}
+    private static Spec child(Spec parent,String uri,String prefix,String name,String repeat,String source,boolean omit) {
+        var spec = new Spec(uri,prefix,name,repeat,source,omit,new ArrayList<>(),new ArrayList<>());
+        if (parent!=null) parent.children.add(spec);
+        return spec;
+    }
+    private static void attribute(Spec parent,String uri,String prefix,String name,String source) {
+        parent.attrs.add(new Attr(uri,prefix,name,source));
+    }
+    private static Spec layout() {
+        var root = child(null,$envelope,"","",false);
+        $steps
+        return root;
+    }
+    private static String resolve(String path,String scope) {
+        return path.startsWith("@") ? scope+path.substring(1) : path;
+    }
+    private static String qualified(String prefix,String name) { return prefix.isEmpty()?name:prefix+":"+name; }
+    private static final class Request {
+        final Map<String,String> values = new HashMap<>(), roles = new HashMap<>();
+        final Map<String,Integer> counts = new HashMap<>();
+        final org.w3c.dom.Document doc;
+        final Map<String,Object> data;
+        Request(Map<String,Object> source) throws Exception {
+            data = source;
+            doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().newDocument();
+        }
+        String row(String base) {
+            int next = counts.get(base);
+            counts.put(base,next+1);
+            return base+"/"+next;
+        }
+        String mark(String base,String prefix) {
+            String path=row(base);
+            values.put(path+"/__link/sequence",counts.get(base).toString());
+            values.put(path+"/__link/label",prefix+"_"+counts.get(base));
+            return path;
+        }
+        String label(String path) { return values.get(path+"/__link/label"); }
+        void link(String arc,String from,String to) {
+            String path=row("$$/__relationships");
+            values.put(path+"/sequence",counts.get("$$/__relationships").toString());
+            values.put(path+"/arcrole",arc);
+            values.put(path+"/from",Objects.requireNonNull(label(from)));
+            values.put(path+"/to",Objects.requireNonNull(label(to)));
+        }
+        void group(String base,String keys,String kind,String arc,boolean reverse) {
+            counts.put(base,0);
+            for (Object item:list(get(data,base))) {
+                String path=mark(base,kind);
+                for (Object key:list(get(item,keys))) {
+                    String owner=roles.get(id(key));
+                    link(arc,reverse?owner:path,reverse?path:owner);
+                }
+            }
+        }
+        void records() {
+            counts.put("$$/__relationships",0);
+            String base=$borrowers;
+            counts.put(base,0);
+            for (Object person:list(get(data,base))) {
+                String path=mark(base,"BORROWER");
+                roles.put(id(get(person,$borrower_id)),path);
+                String jobs=resolve($employers,path), pay=resolve($incomes,path);
+                var firms=new HashMap<String,String>();
+                counts.put(jobs,0);
+                counts.put(pay,0);
+                for (Object job:list(get(person,$employers)))
+                    firms.put(id(get(job,$employer_id)),mark(jobs,"EMPLOYER_"+counts.get(base)));
+                for (Object income:list(get(person,$incomes))) {
+                    String item=mark(pay,"INCOME_"+counts.get(base));
+                    if ((Boolean)get(income,$employment_indicator))
+                        link($income_arc,item,firms.get(id(get(income,$income_employer_id))));
+                }
+            }
+            $groups
+            check(counts.get("$$/__relationships")<=$max_links);
+        }
+        void stored(String path,String value) {
+            counts.put(path,0);
+            if (value!=null) values.put(row(path)+"/value",id(value));
+        }
+        void namespacePair(String prefix,String uri) {
+            doc.getDocumentElement().setAttributeNS(javax.xml.XMLConstants.XMLNS_ATTRIBUTE_NS_URI,
+                prefix.isEmpty()?"xmlns":"xmlns:"+prefix,uri);
+        }
+        void emit(Spec spec,org.w3c.dom.Node parent,String scope) {
+            String base=resolve(spec.repeat,scope);
+            int size=base.isEmpty()?1:counts.get(base);
+            for (int i=0;i<size;i++) {
+                String path=base.isEmpty()?scope:base+"/"+i;
+                var el=doc.createElementNS(spec.uri,qualified(spec.prefix,spec.name));
+                if (!spec.source.isEmpty()) {
+                    String value=values.get(resolve(spec.source,path));
+                    if (value==null) continue;
+                    el.setTextContent(value);
+                }
+                for (var attr:spec.attrs) {
+                    String value=values.get(resolve(attr.source,path));
+                    if (value!=null) el.setAttributeNS(attr.uri,qualified(attr.prefix,attr.name),value);
+                }
+                for (var part:spec.children) emit(part,el,path);
+                if (!spec.omit || el.hasChildNodes()) parent.appendChild(el);
+            }
+        }
+        byte[] render() throws Exception {
+            for (String value:values.values()) check(value.codePoints().allMatch(c ->
+                c==9 || c==10 || c==13 || c>=32 && c<=0xD7FF || c>=0xE000 && c<=0xFFFD || c>=0x10000));
+            emit(layout(),doc,"$$");
+            $namespaces
+            var bytes=new java.io.ByteArrayOutputStream();
+            var factory=javax.xml.transform.TransformerFactory.newInstance();
+            factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_DTD,"");
+            factory.setAttribute(javax.xml.XMLConstants.ACCESS_EXTERNAL_STYLESHEET,"");
+            factory.newTransformer().transform(new javax.xml.transform.dom.DOMSource(doc),
+                new javax.xml.transform.stream.StreamResult(bytes));
+            return bytes.toByteArray();
+        }
+    }
+    public static byte[] buildXml(Map<String,Object> data,Path review,String storedLoan,String storedCase) throws Exception {
+        var fields=project(data,review);
+        var request=new Request(data);
+        for (var f:fields) check(request.values.put(f.path(),f.value())==null);
+        request.records();
+        request.stored("$$/__lpa/lpa",storedLoan);
+        request.stored("$$/__lpa/aus",storedCase);
+        return request.render();
+    }

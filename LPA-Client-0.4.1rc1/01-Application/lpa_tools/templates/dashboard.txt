@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>$client · Integration review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#1b3346;font:15px/1.5 system-ui,sans-serif}
+main,header>div{margin:auto;width:min(94%,1260px)}header{background:#102c42;color:white;padding:24px 0 32px}
+nav,.line,.filters{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-size:12px;letter-spacing:.1em;color:#c0d3df}nav b{color:#80e1cc}h1{overflow-wrap:anywhere;margin:20px 0 0;font-size:32px;letter-spacing:-.03em}
+h2{font-size:20px;letter-spacing:-.02em;margin:0}small,footer{color:#49657b;font-size:13px}header small{overflow-wrap:anywhere;color:#c0d3df}
+#stage{padding:18px;background:#f5faf9;border:1px solid #bfdcd7;border-radius:10px;margin:16px 0 24px}
+#stage label,[data-edit] label{display:grid;gap:4px;font-weight:600;font-size:13px;max-width:100%}
+#stage input,[data-edit] input,select{font-weight:400;margin:0;max-width:100%}
+#export{background:#096b62;color:white;border-color:#096b62}
+aside{padding:9px 16px;color:#fff;background:#26495e;border-left:4px solid #ffbf65}
+.stats,.gates{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.stats>div,.card{background:white;border:1px solid #dce4ea;border-radius:12px;padding:18px 22px}
+.stats b{display:block;font-size:30px}.stats>div:nth-child(n+2) b{color:#964907}
+.gates{grid-template-columns:repeat(5,1fr);margin:10px 0 0;font-size:13px;color:#526a7c}
+.gates b{display:block;color:#183950;font-size:15px;overflow-wrap:anywhere}p{margin:10px 0 0;overflow-wrap:anywhere}
+.card{margin:15px 0}.minor{color:#335f74;background:#eef6fa;padding:10px 14px;border-radius:7px;font-size:14px}
+.filters{justify-content:start;margin:18px 0}select,button,input{font:inherit;padding:8px 13px;border:1px solid #bdced9;border-radius:7px;background:white;color:#25475c;cursor:pointer;font-size:14px}
+button[aria-pressed=true]{background:#096b62;color:white;border-color:#096b62}input{cursor:text;margin-left:auto;width:min(100%,265px)}
+summary,.cols{padding:14px 12px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1.3fr) .35fr .55fr .45fr;gap:14px;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+.cols{background:#eef3f7;color:#4d6276;font-size:12px;font-weight:650;cursor:auto}
+summary{border-bottom:1px solid #e1e8ed;font-size:14px}summary::-webkit-details-marker{display:none}code{font:13px/1.6 ui-monospace,monospace}
+code:before{content:'＋ ';color:#08756a;font-weight:650}details[open] code:before{content:'− '}
+summary:hover,details[open] summary{background:#f0faf9}section{background:#f7fafc;padding:18px 30px;font-size:14px}
+.pill{font-weight:600;font-size:12px;color:#1e546d;border-radius:6px;background:#eaf2fb;padding:4px 9px;width:fit-content}
+[data-kind="Rejected"] .pill,[data-kind="No match"] .pill,[data-kind="Resolve"] .pill{color:#8c4200;background:#ffefd6}
+[data-kind="Reviewed"] .pill{color:#096759;background:#d8f6ee}footer{margin:22px 0 40px}li{overflow-wrap:anywhere}
+@media(max-width:820px){.gates,.stats{grid-template-columns:repeat(2,1fr)}.card{padding:14px}.cols{display:none}input{margin:0;width:100%}
+summary{grid-template-columns:1fr 1fr 1fr}summary code,summary span:first-of-type{grid-column:1/-1}.stats>div{padding:12px}}
+</style></head><body><header><div><nav><b>LPA &nbsp; / &nbsp; CLIENT ONBOARDING</b><span>OFFLINE SNAPSHOT &nbsp; · &nbsp; $when</span></nav>
+<div class="line"><div><h1>$client</h1><small>$language &nbsp; / &nbsp; $workflow</small></div><aside>$status &nbsp; · &nbsp; <b>$stage</b></aside></div></div></header>
+<main><div class="stats"><div>Source fields<b>$count</b></div><div>Awaiting decision<b>$pending</b></div><div>Unmatched and open<b>$unmatched</b></div><div>Required keys unconfirmed<b>$missing</b></div></div>
+<div class="card"><h2>Approval and validation</h2><div class="gates">$gates</div><p class="minor">$guidance</p>
+<details><summary style="display:block">▸ Required keys and schema findings</summary><section>Required catalog keys without a confirmed binding<ul>$needs</ul>Local schema findings<ul>$exceptions</ul>Conditional requirements depend on product and sample validation.</section></details></div>
+<div class="card">$panel<div class="line"><h2>Mapping review</h2><small id="count" aria-live="polite">$count fields</small></div>
+<small>Expand a field to inspect the evidence. Scores rank candidates. Use the decision panel when available or edit review.xlsx. Rerun onboarding to verify.</small>
+<div class="filters">$actions<input type="search" aria-label="Find a field or definition" placeholder="Find a field or definition"></div>
+<div class="cols"><span>Application path</span><span>Suggested field or use</span><span>Score</span><span>Review</span><span>Decision</span></div>
+$body</div><footer>Private snapshot at the last successful review update. Recheck review-state.json before applying changes. Local validation does not establish service acceptance.</footer></main>
+<script>
+const input=document.querySelector('input[type="search"]'), buttons=document.querySelectorAll("button[aria-pressed]"), rows=document.querySelectorAll("[data-kind]");
+function filter(){let n=0;const choice=document.querySelector('[aria-pressed="true"]').textContent;
+for(const row of rows){row.hidden=!(choice==="All"||choice===row.dataset.kind)||!row.textContent.toLowerCase().includes(input.value.toLowerCase().trim());if(!row.hidden)n++}
+document.querySelector("#count").textContent=n+" of "+rows.length+" fields"}
+input.oninput=filter;for(const b of buttons)b.onclick=()=>{for(const x of buttons)x.setAttribute("aria-pressed",String(x===b));filter()};
+for(const button of document.querySelectorAll("[data-target]"))button.onclick=()=>{
+ input.value="";buttons[0].click();
+ const field=document.getElementById(button.dataset.target);
+ field.open=true;field.querySelector("summary").focus();field.scrollIntoView({block:"center"});
+};
+const stage=document.querySelector("#stage");
+if(stage){
+ function refresh(){
+  let answered=0;
+  for(const group of document.querySelectorAll("[data-edit]")){
+   const decision=group.querySelector("select").value;
+   group.closest("details").querySelector("summary span:last-child").textContent=decision||"Pending";
+   if(decision)answered++;
+  }
+  document.querySelector("#progress").textContent=answered+" of "+rows.length+" decisions entered";
+ }
+ document.addEventListener("change",refresh);refresh();
+}
+if(stage) document.querySelector("#export").onclick=()=>{
+ const packet={workbook:stage.dataset.workbook,rows:{}};
+ for(const name of ["reviewer","mapping","workflow","binding"])packet[name]=document.getElementById(name).value.trim();
+ for(const group of document.querySelectorAll("[data-edit]")){
+   const [key,note]=group.querySelectorAll("input"),action=group.querySelector("select").value;
+   packet.rows[group.dataset.edit]=[action,action==="exclude"?"":key.value.trim(),note.value.trim()];
+ }
+ const file=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=file;a.download="review-decisions.json";a.click();
+ setTimeout(()=>URL.revokeObjectURL(file),1000);
+};
+</script></body></html>

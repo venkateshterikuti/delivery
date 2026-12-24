@@ -1,0 +1,49 @@
+{
+  "purpose": "lpa-deployment-v2",
+  "enabled": false,
+  "environment": null,
+  "client_id": null,
+  "api_origin": null,
+  "auth_mode": null,
+  "token_endpoint": null,
+  "authentication_basis": null,
+  "interval_unit": null,
+  "polling_basis": null,
+  "max_retrievals": null,
+  "max_elapsed_seconds": null,
+  "request_timeout_seconds": null,
+  "token_timeout_seconds": null,
+  "token_skew_seconds": null,
+  "max_response_bytes": null,
+  "valid_until_epoch": null,
+  "project": null,
+  "repository": null,
+  "review_dir": null,
+  "state_file": null,
+  "header_policy": {
+    "environment": null,
+    "basis": null,
+    "token": {
+      "routing": null,
+      "target_server": null,
+      "accept": null,
+      "content_type": null
+    },
+    "submit": {
+      "routing": null,
+      "target_server": null,
+      "accept": null,
+      "content_type": null
+    },
+    "result": {
+      "routing": null,
+      "target_server": null,
+      "accept": null,
+      "content_type": null
+    }
+  },
+  "authorization_basis": null,
+  "organizations": [],
+  "sponsorship": null,
+  "allowed_services": []
+}

@@ -1,0 +1,31 @@
+"""Local integration bridge. The shared lpa_tools runtime must be installed."""
+from pathlib import Path
+import subprocess
+import sys
+
+
+def run(python, config, operation, arguments):
+    profile = str(Path(__file__).resolve().with_name('profile.json'))
+    if operation == 'build' and len(arguments) == 3:
+        source, request, report = arguments
+        command = ['request-build', source, '--profile', profile, '--out', request, '--report', report]
+    elif operation == 'response' and len(arguments) == 3:
+        source, report, status = arguments
+        command = ['response-analyze', source, '--out', report, '--http-status', status]
+    elif operation == 'replay' and len(arguments) == 2:
+        command = ['transaction-replay', arguments[0], '--out', arguments[1]]
+    elif operation == 'mock' and len(arguments) == 2:
+        command = ['mock-run', arguments[0], '--profile', profile, '--out', arguments[1]]
+    else:
+        raise ValueError('Use build INPUT XML REPORT, response XML REPORT HTTP_STATUS, replay SCENARIO REPORT, or mock INPUT NEW_DIRECTORY')
+    return subprocess.run([python, '-m', 'lpa_tools', '--config', config, *command], check=False).returncode
+
+
+if __name__ == '__main__':
+    try:
+        if len(sys.argv) < 4:
+            raise ValueError('Supply PYTHON CONFIG OPERATION and operation arguments')
+        sys.exit(run(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]))
+    except (OSError, ValueError):
+        print('Unable to run local toolkit; check arguments and runtime installation.', file=sys.stderr)
+        sys.exit(2)

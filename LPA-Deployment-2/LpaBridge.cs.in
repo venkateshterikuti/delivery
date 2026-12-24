@@ -1,0 +1,79 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+// Scope this worker to one approved deployment. Dispose on shutdown or failure.
+public sealed class LpaBridge : IAsyncDisposable
+{
+    readonly string python, host;
+    readonly TimeSpan timeout;
+    readonly SemaphoreSlim gate=new(1,1);
+    Process? child;
+    bool closed;
+
+    public LpaBridge(string python, string host, TimeSpan timeout)
+    {
+        if (!Path.IsPathFullyQualified(python) || !Path.IsPathFullyQualified(host) || timeout <= TimeSpan.Zero)
+            throw new ArgumentException();
+        this.python=python;
+        this.host=host;
+        this.timeout=timeout;
+    }
+
+    Process Start()
+    {
+        var start=new ProcessStartInfo(python) {
+            UseShellExecute=false, RedirectStandardInput=true, RedirectStandardOutput=true,
+            RedirectStandardError=true, CreateNoWindow=true, StandardInputEncoding=new UTF8Encoding(false),
+            StandardOutputEncoding=Encoding.UTF8
+        };
+        foreach (var arg in new[] {"-I","-B",host,"stream"}) start.ArgumentList.Add(arg);
+        var process=Process.Start(start) ?? throw new IOException("Worker unavailable.");
+        process.BeginErrorReadLine();
+        return process;
+    }
+
+    public async Task<string> DispatchAsync(string message, CancellationToken cancellation)
+    {
+        using var deadline=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        deadline.CancelAfter(timeout);
+        await gate.WaitAsync(deadline.Token).ConfigureAwait(false);
+        try {
+            if (closed) throw new ObjectDisposedException(nameof(LpaBridge));
+            var process=child ??= Start();
+            using var stop=deadline.Token.Register(() => {
+                try { if (!process.HasExited) process.Kill(entireProcessTree:true); }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception) { }
+            });
+            string frame=Convert.ToBase64String(Encoding.UTF8.GetBytes(message));
+            await process.StandardInput.WriteLineAsync(frame.AsMemory(),deadline.Token).ConfigureAwait(false);
+            await process.StandardInput.FlushAsync(deadline.Token).ConfigureAwait(false);
+            string? line=await process.StandardOutput.ReadLineAsync(deadline.Token).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(line)) throw new EndOfStreamException();
+            deadline.Token.ThrowIfCancellationRequested();
+            return line;
+        } catch {
+            CloseWorker();
+            throw;
+        } finally { gate.Release(); }
+    }
+
+    void CloseWorker()
+    {
+        closed=true;
+        if (child==null) return;
+        try { if (!child.HasExited) child.Kill(entireProcessTree:true); }
+        finally { child.Dispose(); child=null; }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await gate.WaitAsync().ConfigureAwait(false);
+        try { CloseWorker(); }
+        finally { gate.Release(); }
+    }
+}

@@ -1,0 +1,146 @@
+// Generated offline field projection. Use the shared validator before consuming XML.
+import java.nio.file.*;
+import java.util.*;
+import java.math.*;
+import java.security.MessageDigest;
+import java.nio.charset.StandardCharsets;
+
+public final class ApprovedProjection {
+    public record Field(String key, String path, String value) {}
+    private static String b(String text) {
+        return new String(Base64.getDecoder().decode(text), StandardCharsets.UTF_8);
+    }
+    private static void check(boolean ok) {
+        if (!ok) throw new IllegalArgumentException("Review or application contract mismatch");
+    }
+    private static void pin(Path dir, String file, String sha) throws Exception {
+        var actual = MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(dir.resolve(file)));
+        check(HexFormat.of().formatHex(actual).equals(sha));
+    }
+    private static String unescape(String key) { return key.replace("~1","/").replace("~0","~"); }
+    private static Object get(Object item, String path) {
+        for (String part : path.substring(2).split("/",-1)) {
+            if (!(item instanceof Map<?,?> map)) return null;
+            item = map.get(unescape(part));
+        }
+        return item;
+    }
+    private static List<?> list(Object value) {
+        check(value instanceof List<?>);
+        return (List<?>)value;
+    }
+    private static boolean integer(Object x) {
+        return x instanceof Integer || x instanceof Long || x instanceof BigInteger || x instanceof Short || x instanceof Byte;
+    }
+    private static String id(Object v) {
+        check(integer(v) || v instanceof String);
+        String key = v.toString();
+        check(!key.isBlank() && key.strip().equals(key));
+        return key;
+    }
+    private static void owners(Object data, String path, String keys, Set<String> ids) {
+        for (Object item : list(get(data,path))) {
+            var seen = new HashSet<String>();
+            for (Object v : list(get(item,keys))) check(ids.contains(id(v)) && seen.add(id(v)));
+            check(!seen.isEmpty());
+        }
+    }
+    private static void graph(Object data) {
+        var ids = new HashSet<String>();
+        var people = list(get(data,$borrowers));
+        check(!people.isEmpty() && people.size() <= $maximum);
+        for (Object person : people) {
+            check(ids.add(id(get(person,$borrower_id))));
+            var jobs = new HashSet<String>();
+            for (Object job : list(get(person,$employers))) check(jobs.add(id(get(job,$employer_id))));
+            for (Object row : list(get(person,$incomes))) {
+                Object employed = get(row,$employment_indicator), ref = get(row,$income_employer_id);
+                check(employed instanceof Boolean && ((Boolean)employed ? jobs.contains(id(ref)) : ref == null));
+            }
+        }
+        $ownership
+        $lifecycle
+    }
+    private static final Map<String,List<String>> allowed = new HashMap<>();
+    private static void allow(String path, String kinds) { allowed.put(path,Arrays.asList(kinds.split(" "))); }
+    static {
+        $shape
+    }
+    private static void validate(Object x, String path) {
+        String kind = x == null ? "null" : x instanceof String ? "string" : x instanceof Boolean ? "boolean" :
+            integer(x) ? "integer" : x instanceof Map ? "object" : x instanceof List ? "array" : "unsupported";
+        check(allowed.getOrDefault(path,List.of()).contains(kind));
+        if (x instanceof List<?> items) for (Object item : items) validate(item,path+"/*");
+        if (x instanceof Map<?,?> map) for (var e : map.entrySet()) {
+            String k = (String)e.getKey();
+            check(!k.equals("*"));
+            validate(e.getValue(),path+"/"+k.replace("~","~0").replace("/","~1"));
+        }
+    }
+    private static BigDecimal exactAmount(Object value) {
+        check(integer(value) || value instanceof String);
+        check(value.toString().matches("-?[0-9]{1,15}(?:[.][0-9]{1,6})?"));
+        return new BigDecimal(value.toString());
+    }
+    private static String format(Object x, String transform, String[] pairs, Object parent) {
+        check(integer(x) || x instanceof String || x instanceof Boolean);
+        String text = x.toString();
+        if (transform.equals("date_iso")) {
+            String fmt=pairs[0].replace("yyyy","uuuu").replace("mm","MM");
+            check(x instanceof String && text.length()==fmt.length() && text.matches("[0-9/-]+"));
+            var date=java.time.LocalDate.parse(text,java.time.format.DateTimeFormatter.ofPattern(fmt,Locale.ROOT)
+                .withResolverStyle(java.time.format.ResolverStyle.STRICT));
+            check(date.getYear()>0);
+            return date.toString();
+        }
+        if (transform.equals("amount_ratio")) {
+            BigDecimal total=exactAmount(x);
+            if (pairs.length==4) {
+                var record=(Map<?,?>)parent;
+                check(record.get(pairs[2]) instanceof Boolean);
+                var supplement=exactAmount(record.get(pairs[3]));
+                if ((Boolean)record.get(pairs[2])) total=total.add(supplement);
+            }
+            return total.multiply(new BigDecimal(pairs[0])).divide(new BigDecimal(pairs[1]),2,RoundingMode.UNNECESSARY).toPlainString();
+        }
+        if (transform.equals("identity")) return text;
+        if (transform.equals("decimal2")) {
+            check(text.matches("-?[0-9]{1,26}(?:[.][0-9]{1,26})?"));
+            var value = new BigDecimal(text).setScale(2,RoundingMode.UNNECESSARY);
+            return (text.startsWith("-") && value.signum()==0 ? "-" : "")+value.toPlainString();
+        }
+        if (transform.equals("enum")) for (int i=0; i<pairs.length; i+=2)
+            if (text.equals(pairs[i])) return pairs[i+1];
+        throw new IllegalArgumentException("No approved conversion");
+    }
+    private static void walk(Object data, String path, String key, String transform, boolean omit,
+                             String[] pairs, List<Field> output) {
+        visit(data, null, path.split("/",-1), 1, "$$", key, transform, omit, pairs, output);
+    }
+    private static void visit(Object x, Object parent, String[] parts, int i, String path, String key, String transform,
+                              boolean omit, String[] pairs, List<Field> output) {
+        if (i==parts.length) {
+            output.add(new Field(key,path,format(x,transform,pairs,parent)));
+        } else if (parts[i].equals("*")) {
+            int n=0;
+            for (Object v : list(x)) visit(v,x,parts,i+1,path+"/"+n++,key,transform,omit,pairs,output);
+        } else {
+            var map = (Map<?,?>)x;
+            String name = unescape(parts[i]);
+            if (!map.containsKey(name) && omit) return;
+            check(map.containsKey(name));
+            visit(map.get(name),x,parts,i+1,path+"/"+parts[i],key,transform,omit,pairs,output);
+        }
+    }
+    public static List<Field> project(Map<String,Object> data, Path review) throws Exception {
+        check(Files.notExists(review.resolve("rollback.json")));
+        $pins
+        validate(data,"$$");
+        graph(data);
+        var output = new ArrayList<Field>();
+        $rules
+        policy(data,output);
+        return List.copyOf(output);
+    }
+$policy
+$xml}

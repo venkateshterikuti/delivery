@@ -1,0 +1,338 @@
+{
+  "ruleset_format": 1,
+  "version": "0.4.0",
+  "catalog_id": "20e6c443c9637dc17e866b2fefcb983c7a7e5a438a846988958d769f77bf0fa8",
+  "review_basis": "Core assertions retained alongside the catalog-pinned 404-field request policies in lpa_tools/requirements_policy.py.",
+  "rules": [
+    {
+      "id": "version-1",
+      "kind": "values",
+      "selector": "/request:LPALoanAssessmentServiceRequest/mismo:MESSAGE",
+      "value_selector": "@MISMOReferenceModelIdentifier",
+      "allowed": [
+        "3.4.032420160128"
+      ],
+      "min_occurs": 1,
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 5,
+        "term_cell": "F5"
+      }
+    },
+    {
+      "id": "version-2",
+      "kind": "values",
+      "selector": "/request:LPALoanAssessmentServiceRequest/mismo:MESSAGE/mismo:ABOUT_VERSIONS/mismo:ABOUT_VERSION",
+      "value_selector": "mismo:AboutVersionIdentifier/text()",
+      "allowed": [
+        "S6.1.00"
+      ],
+      "min_occurs": 1,
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 8,
+        "term_cell": "F8"
+      }
+    },
+    {
+      "id": "version-4",
+      "kind": "values",
+      "selector": "/request:LPALoanAssessmentServiceRequest/mismo:MESSAGE/mismo:ABOUT_VERSIONS/mismo:ABOUT_VERSION",
+      "value_selector": "mismo:DataVersionIdentifier/text()",
+      "allowed": [
+        "6.1.00"
+      ],
+      "min_occurs": 1,
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 9,
+        "term_cell": "F9"
+      }
+    },
+    {
+      "id": "asset-other-description",
+      "kind": "values",
+      "selector": "//mismo:ASSET_DETAIL",
+      "when": {
+        "selector": "mismo:AssetType/text()",
+        "equals": "Other"
+      },
+      "value_selector": "mismo:AssetTypeOtherDescription/text()",
+      "allowed": [
+        "OtherLiquidAssets",
+        "OtherNonLiquidAssets"
+      ],
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 27,
+        "term_cell": "F27"
+      }
+    },
+    {
+      "id": "xlink-integrity",
+      "kind": "xlink_integrity",
+      "source": {
+        "sheet": "10-xlink RELATIONSHIPs",
+        "rows": [
+          12,
+          13
+        ],
+        "schema": "mismo/MISMO_3.4.0_B324.xsd complexType RELATIONSHIP"
+      },
+      "scope": "Presence and resolution of endpoints and arcrole only; ownership semantics and required relationship coverage are not validated."
+    },
+    {
+      "id": "asset-type-required",
+      "kind": "assertion",
+      "selector": "//mismo:ASSET",
+      "test": "count(mismo:ASSET_DETAIL/mismo:AssetType)=1 and normalize-space(mismo:ASSET_DETAIL/mismo:AssetType)!=''",
+      "code": "asset_type_missing",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 26,
+        "term_cell": "F26"
+      }
+    },
+    {
+      "id": "non_reo-asset-value",
+      "kind": "assertion",
+      "selector": "//mismo:ASSET[mismo:ASSET_DETAIL/mismo:AssetType!='RealEstateOwned']",
+      "test": "count(mismo:ASSET_DETAIL/mismo:AssetCashOrMarketValueAmount)=1",
+      "code": "non_reo_asset_value_missing",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 25,
+        "term_cell": "F25"
+      }
+    },
+    {
+      "id": "borrower-firstname",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']",
+      "test": "count(mismo:INDIVIDUAL/mismo:NAME/mismo:FirstName)=1 and normalize-space(mismo:INDIVIDUAL/mismo:NAME/mismo:FirstName)!='' and string-length(mismo:INDIVIDUAL/mismo:NAME/mismo:FirstName)<=30",
+      "code": "borrower_name_missing_or_too_long",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 410,
+        "term_cell": "F410"
+      }
+    },
+    {
+      "id": "borrower-lastname",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']",
+      "test": "count(mismo:INDIVIDUAL/mismo:NAME/mismo:LastName)=1 and normalize-space(mismo:INDIVIDUAL/mismo:NAME/mismo:LastName)!='' and string-length(mismo:INDIVIDUAL/mismo:NAME/mismo:LastName)<=35",
+      "code": "borrower_name_missing_or_too_long",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 411,
+        "term_cell": "F411"
+      }
+    },
+    {
+      "id": "alias-firstname",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']/mismo:INDIVIDUAL/mismo:ALIASES/mismo:ALIAS",
+      "test": "count(mismo:NAME/mismo:FirstName)=1 and normalize-space(mismo:NAME/mismo:FirstName)!='' and string-length(mismo:NAME/mismo:FirstName)<=30",
+      "code": "alias_name_missing_or_too_long",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 397,
+        "term_cell": "F397"
+      }
+    },
+    {
+      "id": "alias-lastname",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']/mismo:INDIVIDUAL/mismo:ALIASES/mismo:ALIAS",
+      "test": "count(mismo:NAME/mismo:LastName)=1 and normalize-space(mismo:NAME/mismo:LastName)!='' and string-length(mismo:NAME/mismo:LastName)<=35",
+      "code": "alias_name_missing_or_too_long",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 398,
+        "term_cell": "F398"
+      }
+    },
+    {
+      "id": "phone-max-length",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']/mismo:INDIVIDUAL/mismo:CONTACT_POINTS/mismo:CONTACT_POINT/mismo:CONTACT_POINT_TELEPHONE/mismo:ContactPointTelephoneValue",
+      "test": "string-length(.)<=10",
+      "code": "phone_length_exceeded",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 407,
+        "term_cell": "F407"
+      }
+    },
+    {
+      "id": "marital-status-values",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:PARTIES/mismo:PARTY[mismo:ROLES/mismo:ROLE/mismo:ROLE_DETAIL/mismo:PartyRoleType='Borrower']/mismo:ROLES/mismo:ROLE/mismo:BORROWER/mismo:BORROWER_DETAIL/mismo:MaritalStatusType",
+      "test": ".='Married' or .='Separated' or .='Unmarried'",
+      "code": "unsupported_marital_status",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 449,
+        "term_cell": "F449"
+      }
+    },
+    {
+      "id": "loan-role-values",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:LOANS/mismo:LOAN",
+      "test": "@LoanRoleType='SubjectLoan' or @LoanRoleType='RelatedLoan'",
+      "code": "loan_role_missing_or_unsupported",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 179,
+        "term_cell": "F179"
+      }
+    },
+    {
+      "id": "subject-loan-purpose",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:LOANS/mismo:LOAN[@LoanRoleType='SubjectLoan']",
+      "test": "count(mismo:TERMS_OF_LOAN/mismo:LoanPurposeType)=1 and (mismo:TERMS_OF_LOAN/mismo:LoanPurposeType='Purchase' or mismo:TERMS_OF_LOAN/mismo:LoanPurposeType='Refinance')",
+      "code": "loan_purpose_missing_or_unsupported",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 381,
+        "term_cell": "F381"
+      }
+    },
+    {
+      "id": "subject-mortgage-type",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:LOANS/mismo:LOAN[@LoanRoleType='SubjectLoan']",
+      "test": "count(mismo:TERMS_OF_LOAN/mismo:MortgageType)=1 and (mismo:TERMS_OF_LOAN/mismo:MortgageType='Conventional' or mismo:TERMS_OF_LOAN/mismo:MortgageType='FHA' or mismo:TERMS_OF_LOAN/mismo:MortgageType='VA')",
+      "code": "mortgage_type_missing_or_unsupported",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 382,
+        "term_cell": "F382"
+      }
+    },
+    {
+      "id": "subject-property-usage",
+      "kind": "assertion",
+      "selector": "//mismo:DEAL/mismo:COLLATERALS/mismo:COLLATERAL/mismo:SUBJECT_PROPERTY",
+      "test": "count(mismo:PROPERTY_DETAIL/mismo:PropertyUsageType)=1 and (mismo:PROPERTY_DETAIL/mismo:PropertyUsageType='Investment' or mismo:PROPERTY_DETAIL/mismo:PropertyUsageType='PrimaryResidence' or mismo:PROPERTY_DETAIL/mismo:PropertyUsageType='SecondHome')",
+      "code": "property_usage_missing_or_unsupported",
+      "source": {
+        "sheet": "7-LPA XML Req File Data Reqts",
+        "row": 119,
+        "term_cell": "F119"
+      }
+    },
+    {
+      "id": "asset-owner-role-and-presence",
+      "kind": "asset_ownership",
+      "source": {
+        "sheet": "10-xlink RELATIONSHIPs",
+        "rows": [
+          12,
+          13
+        ]
+      },
+      "scope": "Asset to borrower relationships; multi-borrower presence for non-REO/non-gift/non-grant assets."
+    },
+    {
+      "id": "xlink-sequence-required",
+      "kind": "assertion",
+      "selector": "//*[@xlink:label or @xlink:from or @xlink:to]",
+      "test": "boolean(@SequenceNumber)",
+      "code": "linked_container_sequence_missing",
+      "source": {
+        "sheet": "10-xlink RELATIONSHIPs",
+        "row": 3
+      }
+    },
+    {
+      "id": "sequence-unique-siblings",
+      "kind": "sequence_uniqueness",
+      "source": {
+        "schema": "mismo/MISMO_3.4.0_B324.xsd",
+        "definition": "SequenceNumber: must be unique for each sibling element"
+      }
+    },
+    {
+      "id": "message-deal-sets",
+      "kind": "occurs",
+      "selector": "/request:LPALoanAssessmentServiceRequest/mismo:MESSAGE",
+      "children": "mismo:DEAL_SETS",
+      "min": 1,
+      "max": 1,
+      "source": {
+        "sheet": "12-Container Cardinality",
+        "row": 10
+      }
+    },
+    {
+      "id": "deal-set-count",
+      "kind": "occurs",
+      "selector": "//mismo:MESSAGE/mismo:DEAL_SETS",
+      "children": "mismo:DEAL_SET",
+      "min": 1,
+      "max": 1000,
+      "source": {
+        "sheet": "12-Container Cardinality",
+        "row": 11
+      }
+    },
+    {
+      "id": "deals-count",
+      "kind": "occurs",
+      "selector": "//mismo:DEAL_SETS/mismo:DEAL_SET",
+      "children": "mismo:DEALS",
+      "min": 1,
+      "max": 1,
+      "source": {
+        "sheet": "12-Container Cardinality",
+        "row": 12
+      }
+    },
+    {
+      "id": "deal-count",
+      "kind": "occurs",
+      "selector": "//mismo:DEAL_SET/mismo:DEALS",
+      "children": "mismo:DEAL",
+      "min": 1,
+      "max": 1,
+      "source": {
+        "sheet": "12-Container Cardinality",
+        "row": 13
+      }
+    },
+    {
+      "id": "asset-count",
+      "kind": "occurs",
+      "selector": "//mismo:DEAL/mismo:ASSETS",
+      "children": "mismo:ASSET",
+      "min": 0,
+      "max": 110,
+      "source": {
+        "sheet": "12-Container Cardinality",
+        "row": 19
+      }
+    },
+    {
+      "id": "relationship-count",
+      "kind": "occurs",
+      "selector": "//mismo:DEAL/mismo:RELATIONSHIPS",
+      "children": "mismo:RELATIONSHIP",
+      "min": 0,
+      "max": 300,
+      "source": {
+        "sheet": "10-xlink RELATIONSHIPs",
+        "row": 8
+      }
+    }
+  ],
+  "unimplemented": [
+    "Counselor-specific request policies (standard LPA mode is implemented)",
+    "External borrower facts, eligibility determinations and calculations requiring client evidence are review gates, not inferred underwriting decisions",
+    "Complete response business definitions and unknown feedback meanings require the separate response dictionary",
+    "Live authentication, transport and service acceptance are outside this offline implementation"
+  ]
+}

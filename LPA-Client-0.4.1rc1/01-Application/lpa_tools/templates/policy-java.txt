@@ -1,0 +1,84 @@
+    private record Contract(String pattern,int width,boolean date,boolean forbidden,Set<String> codes) {}
+    private static final Map<String,Contract> contracts=new HashMap<>();
+    private static void contract(String key,String pattern,int width,boolean date,boolean forbidden,String[] codes) {
+        contracts.put(key,new Contract(pattern,width,date,forbidden,Set.of(codes)));
+    }
+    static {
+        $contracts
+    }
+    private static void limit(Object rows,int max) { check(list(rows).size()<=max); }
+    private static void policy(Map<String,Object> data,List<Field> output) {
+        $limits
+        for (Object person:list($people)) limit(get(person,$incomes),$max_income);
+        for (var f:output) {
+            var c=contracts.get(f.key());
+            String s=f.value();
+            check(!c.forbidden && !s.isBlank() && (c.width==0 || s.codePointCount(0,s.length())<=c.width));
+            s=s.strip();
+            check(c.codes.isEmpty() || c.codes.contains(s));
+            check(c.pattern.isEmpty() || s.matches(c.pattern));
+            if (c.date) check(s.matches("[0-9]{4}-[0-9]{2}-[0-9]{2}") && java.time.LocalDate.parse(s).getYear()>0);
+        }
+    }
+
+    public record Prepared(byte[] xml,String digest,boolean replay) {}
+    private static String hash(byte[] bytes) throws Exception {
+        return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+    }
+    private static String hash(String s) throws Exception { return hash(s.getBytes(StandardCharsets.UTF_8)); }
+    private static String store(String s) {
+        return s==null ? "" : Base64.getEncoder().encodeToString(id(s).getBytes(StandardCharsets.UTF_8));
+    }
+    public static Prepared prepare(Map<String,Object> data,Path review,Path directory,boolean resubmit) throws Exception {
+        return transaction(data,review,directory,resubmit,null,null,null);
+    }
+    public static void complete(Map<String,Object> data,Path review,Path directory,boolean resubmit,
+                                String digest,String loan,String caseId) throws Exception {
+        check(digest!=null && (loan!=null || caseId!=null));
+        transaction(data,review,directory,resubmit,digest,loan,caseId);
+    }
+    private static Prepared transaction(Map<String,Object> data,Path review,Path directory,boolean resubmit,
+                                         String receipt,String loan,String caseId) throws Exception {
+        check(Files.isDirectory(directory) && !Files.isSymbolicLink(directory));
+        String stem=hash(id($application)), op="op."+hash(id($operation));
+        Path file=directory.resolve(stem+".state");
+        try (var channel=java.nio.channels.FileChannel.open(directory.resolve(stem+".lock"),
+                StandardOpenOption.CREATE,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS);
+             var guard=channel.lock()) {
+            Properties state=new Properties();
+            check(!Files.isSymbolicLink(file));
+            if (Files.exists(file)) {
+                try (var stream=Files.newInputStream(file)) { state.load(stream); }
+                check($approval.equals(state.getProperty("approval")));
+            }
+            boolean prior=state.containsKey("completed");
+            check(prior==resubmit);
+            String pending=state.getProperty("pending");
+            check(pending==null || pending.equals(op));
+            String oldLoan=state.getProperty("loan",""),oldCase=state.getProperty("case","");
+            byte[] xml=buildXml(data,review,oldLoan.isEmpty()?null:b(oldLoan),oldCase.isEmpty()?null:b(oldCase));
+            String fingerprint=hash(xml);
+            String previous=state.getProperty(op);
+            if (previous!=null) {
+                check(op.equals(pending) && previous.equals(fingerprint));
+                if (receipt==null) return new Prepared(xml,fingerprint,true);
+            }
+            if (receipt==null) {
+                state.setProperty("approval",$approval);
+                state.setProperty("pending",op);
+                state.setProperty(op,fingerprint);
+            } else {
+                check(op.equals(pending) && fingerprint.equals(receipt));
+                if (loan!=null) state.setProperty("loan",store(loan));
+                if (caseId!=null) state.setProperty("case",store(caseId));
+                state.remove("pending");
+                state.setProperty("completed",op);
+            }
+            Path next=Files.createTempFile(directory,stem,".tmp");
+            try {
+                try (var stream=Files.newOutputStream(next)) { state.store(stream,null); }
+                Files.move(next,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+            } finally { Files.deleteIfExists(next); }
+            return new Prepared(xml,fingerprint,false);
+        }
+    }

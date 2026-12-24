@@ -1,0 +1,46 @@
+Copy the first 24 items with subfolders intact. The feedback workbook is optional.
+
+authorized-inputs/
+├── kb/
+│   └── lpa_v6.1/
+│       ├── credit-vendors.json
+│       └── errors.json
+├── loan-product-advisor-v6.1.00-request-file-requirements/
+│   ├── XSD_LPA_6.1.00_Dec 2025_Updated 012926/
+│   │   ├── lpa/
+│   │   │   ├── common/
+│   │   │   │   ├── DU_ExtensionV3_4_GENERIC_EXT.xsd
+│   │   │   │   ├── LPA_ExtensionV3_4.xsd
+│   │   │   │   ├── LPA_ExtensionV3_4_GRP.xsd
+│   │   │   │   ├── ULAD_ExtensionV3_4.xsd
+│   │   │   │   └── ULAD_ExtensionV3_4_GRP.xsd
+│   │   │   └── request/
+│   │   │       ├── GSE_Schema_WrapperV1_1.xsd
+│   │   │       └── LPALoanAssessmentServiceRequest_v1.0.0.xsd
+│   │   └── mismo/
+│   │       ├── MISMO_3.4.0_B324.xsd
+│   │       ├── xlinkMISMOB324.xsd
+│   │       └── xml.xsd
+│   └── LPA v6.1 XML Request File Data Requirements_January_2026.xlsx
+└── schemas/
+    └── response_v6.1/
+        ├── lpa/
+        │   ├── common/
+        │   │   ├── LPA_ExtensionV3_4.xsd
+        │   │   ├── LPA_ExtensionV3_4_GRP.xsd
+        │   │   ├── ULAD_ExtensionV3_4.xsd
+        │   │   └── ULAD_ExtensionV3_4_GRP.xsd
+        │   └── response/
+        │       ├── GSE_Schema_Wrapper_ResponseV1_1.xsd
+        │       └── LPALoanAssessmentServiceResponse_v1.0.0.xsd
+        ├── mismo/
+        │   ├── MISMO_3.4.0_B324.xsd
+        │   ├── xlinkMISMOB324.xsd
+        │   └── xml.xsd
+        ├── manifest.json
+        └── reconstruction.json
+
+Optional extra
+authorized-inputs/
+└── references/
+    └── loan-product-advisor-feedback-messages-customer-matrix.xlsx

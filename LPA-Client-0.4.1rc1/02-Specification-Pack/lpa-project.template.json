@@ -1,0 +1,13 @@
+{
+  "release": "6.1.00",
+  "workbook": "loan-product-advisor-v6.1.00-request-file-requirements/LPA v6.1 XML Request File Data Requirements_January_2026.xlsx",
+  "schema_root": "loan-product-advisor-v6.1.00-request-file-requirements/XSD_LPA_6.1.00_Dec 2025_Updated 012926",
+  "request_entry": "lpa/request/LPALoanAssessmentServiceRequest_v1.0.0.xsd",
+  "catalog": "catalog.json",
+  "rules": "rules.json",
+  "error_reference": "kb/lpa_v6.1/errors.json",
+  "response_schema_root": "schemas/response_v6.1",
+  "response_schema_manifest": "schemas/response_v6.1/manifest.json",
+  "response_schema_id": "6cd3d017356629e67f6dea4736a03fe522f95aa6d2d9674c87952b0a3503b6da",
+  "credit_vendor_reference": "kb/lpa_v6.1/credit-vendors.json"
+}

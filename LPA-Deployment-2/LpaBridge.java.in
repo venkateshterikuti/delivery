@@ -1,0 +1,59 @@
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.concurrent.*;
+
+/** One instance per approved deployment. Close on shutdown or after any failure. */
+public final class LpaBridge implements AutoCloseable {
+    private final Path python, host;
+    private final long timeoutMillis;
+    private Process child;
+    private BufferedReader output;
+    private boolean closed;
+
+    public LpaBridge(Path python, Path host, long timeoutMillis) {
+        if (!python.isAbsolute() || !host.isAbsolute() || timeoutMillis <= 0)
+            throw new IllegalArgumentException();
+        this.python=python;
+        this.host=host;
+        this.timeoutMillis=timeoutMillis;
+    }
+
+    public synchronized String dispatch(String message) throws IOException, InterruptedException {
+        if (closed) throw new IOException("Bridge closed");
+        if (child==null) {
+            child=new ProcessBuilder(python.toString(),"-I","-B",host.toString(),"stream")
+                .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+            output=child.inputReader(StandardCharsets.UTF_8);
+        }
+        var io=new FutureTask<String>(() -> {
+            var input=child.getOutputStream();
+            input.write(Base64.getEncoder().encode(message.getBytes(StandardCharsets.UTF_8)));
+            input.write(10);
+            input.flush();
+            var line=output.readLine();
+            if (line==null || line.isBlank()) throw new EOFException();
+            return line;
+        });
+        var worker=new Thread(io);
+        worker.setDaemon(true);
+        worker.start();
+        try {
+            return io.get(timeoutMillis,TimeUnit.MILLISECONDS);
+        } catch (ExecutionException | TimeoutException ex) {
+            close();
+            throw new IOException("Unknown outcome. Check durable state before any retry.");
+        } catch (InterruptedException ex) {
+            close();
+            throw ex;
+        } finally {
+            io.cancel(true);
+        }
+    }
+
+    public synchronized void close() {
+        closed=true;
+        if (child!=null && child.isAlive()) child.destroyForcibly();
+    }
+}

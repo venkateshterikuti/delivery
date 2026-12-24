@@ -1,0 +1,2091 @@
+{
+  "profile_format": 1,
+  "client_id": "pilot-synthetic",
+  "catalog_id": "20e6c443c9637dc17e866b2fefcb983c7a7e5a438a846988958d769f77bf0fa8",
+  "scope": {
+    "status": "confirmed",
+    "description": "Fabricated purchase with applicant-specific employment, income and shared ownership."
+  },
+  "structural_review": {
+    "status": "confirmed",
+    "reason": "Derive request-local labels, jointly owned asset links and income-to-employer links within each applicant."
+  },
+  "mappings": {
+    "service-version": {
+      "field_key": "2:12396e8791ec",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for AboutVersionIdentifier.",
+      "source": "$/request/AboutVersionIdentifier"
+    },
+    "data-version": {
+      "field_key": "4:657b0a11a2d9",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for DataVersionIdentifier.",
+      "source": "$/request/DataVersionIdentifier"
+    },
+    "asset-value": {
+      "field_key": "7:7badac32cf95",
+      "status": "confirmed",
+      "reason": "Reviewed only for this fabricated fixture; see its explicit source field and XML context.",
+      "source": "@/value",
+      "transform": "decimal2"
+    },
+    "asset-type": {
+      "field_key": "8:cdfb035ced2a",
+      "status": "confirmed",
+      "reason": "Reviewed only for this fabricated fixture; see its explicit source field and XML context.",
+      "source": "@/type",
+      "transform": "enum",
+      "enum_map": {
+        "savings": "SavingsAccount",
+        "other": "Other"
+      }
+    },
+    "asset-other": {
+      "field_key": "9:026a604b93dc",
+      "status": "confirmed",
+      "reason": "Reviewed only for this fabricated fixture; see its explicit source field and XML context.",
+      "source": "@/otherType",
+      "on_missing": "omit"
+    },
+    "borrower-first": {
+      "field_key": "222:82c14f843b71",
+      "status": "confirmed",
+      "reason": "Reviewed only for this fabricated fixture; see its explicit source field and XML context.",
+      "source": "@/firstName"
+    },
+    "borrower-last": {
+      "field_key": "224:9f3d685055f5",
+      "status": "confirmed",
+      "reason": "Reviewed only for this fabricated fixture; see its explicit source field and XML context.",
+      "source": "@/lastName"
+    },
+    "borrower-role": {
+      "field_key": "337:4fe5816d5d7a",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PartyRoleType.",
+      "source": "@/PartyRoleType"
+    },
+    "reference-model": {
+      "field_key": "1:ce3dacabaf5c",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for MISMOReferenceModelIdentifier.",
+      "source": "$/request/MISMOReferenceModelIdentifier"
+    },
+    "loan-role": {
+      "field_key": "101:fb2ee8283119",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanRoleType.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "$/request/LoanRoleType"
+    },
+    "loan-purpose": {
+      "field_key": "195:ab0df0d18fd2",
+      "status": "confirmed",
+      "reason": "Reviewed synthetic pilot: subject loan and persisted LPA identifiers per technical guide V.A; not real client approval.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "$/loan/purpose"
+    },
+    "mortgage-type": {
+      "field_key": "197:d90b57eec214",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for MortgageType.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "$/loan/MortgageType"
+    },
+    "lpa-id": {
+      "field_key": "424:602bed7c81f4",
+      "status": "confirmed",
+      "reason": "Reviewed synthetic pilot: subject loan and persisted LPA identifiers per technical guide V.A; not real client approval.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "@/value"
+    },
+    "lpa-id-type": {
+      "field_key": "425:7a3dcc1193bc",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanIdentifierType.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "$/identifiers/LoanIdentifierType"
+    },
+    "lpa-id-description": {
+      "field_key": "425.5:5248bfd8e2a6",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanIdentifierTypeOtherDescription.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "$/identifiers/LoanIdentifierTypeOtherDescription"
+    },
+    "aus-id": {
+      "field_key": "433:2cac626c0589",
+      "status": "confirmed",
+      "reason": "Reviewed synthetic pilot: subject loan and persisted LPA identifiers per technical guide V.A; not real client approval.",
+      "transform": "identity",
+      "on_missing": "error",
+      "source": "@/value"
+    },
+    "complete-171": {
+      "field_key": "171:7a3dcc1193bc",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanIdentifierType.",
+      "source": "$/loan/LoanIdentifierType"
+    },
+    "complete-4.7": {
+      "field_key": "4.7:202765496d63",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for DataVersionName.",
+      "source": "$/request/DataVersionName"
+    },
+    "complete-58": {
+      "field_key": "58:8f2900a729cb",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for FinancedUnitCount.",
+      "source": "$/request/FinancedUnitCount"
+    },
+    "complete-64": {
+      "field_key": "64:b2deeb37f358",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PropertyExistingCleanEnergyLienIndicator.",
+      "source": "$/request/PropertyExistingCleanEnergyLienIndicator"
+    },
+    "complete-66": {
+      "field_key": "66:284fef02e9cd",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PropertyInProjectIndicator.",
+      "source": "$/request/PropertyInProjectIndicator"
+    },
+    "complete-69": {
+      "field_key": "69:62db812edbdf",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PropertyUsageType.",
+      "source": "$/request/PropertyUsageType"
+    },
+    "complete-51": {
+      "field_key": "51:f3906e1a93a8",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PUDIndicator.",
+      "source": "$/request/PUDIndicator"
+    },
+    "complete-201.5": {
+      "field_key": "201.5:0aafec72503c",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for SequenceNumber.",
+      "source": "$/request/SequenceNumber"
+    },
+    "complete-114": {
+      "field_key": "114:d9dd07a6a06a",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for AmortizationType.",
+      "source": "$/loan/AmortizationType"
+    },
+    "complete-116": {
+      "field_key": "116:d78316c409a2",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanAmortizationPeriodCount.",
+      "source": "$/loan/LoanAmortizationPeriodCount"
+    },
+    "complete-117": {
+      "field_key": "117:28070c1c49d8",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanAmortizationPeriodType.",
+      "source": "$/loan/LoanAmortizationPeriodType"
+    },
+    "complete-136": {
+      "field_key": "136:648af3aa0fd2",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for EstimatedClosingCostsAmount.",
+      "source": "$/loan/EstimatedClosingCostsAmount"
+    },
+    "complete-151": {
+      "field_key": "151:bb50d583da58",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpensePaymentAmount.",
+      "source": "$/loan/HousingExpensePaymentAmount"
+    },
+    "complete-152": {
+      "field_key": "152:156a7ad8ddf6",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpenseTimingType.",
+      "source": "$/loan/HousingExpenseTimingType"
+    },
+    "complete-153": {
+      "field_key": "153:453f3e953d66",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpenseType.",
+      "source": "$/loan/HousingExpenseType"
+    },
+    "complete-157": {
+      "field_key": "157:919a7c11ae72",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BalloonIndicator.",
+      "source": "$/loan/BalloonIndicator"
+    },
+    "complete-159": {
+      "field_key": "159:96ab435d1add",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BuydownTemporarySubsidyFundingIndicator.",
+      "source": "$/loan/BuydownTemporarySubsidyFundingIndicator"
+    },
+    "complete-160": {
+      "field_key": "160:6eeb76778ccd",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for ConstructionLoanIndicator.",
+      "source": "$/loan/ConstructionLoanIndicator"
+    },
+    "complete-164": {
+      "field_key": "164:15f70514776f",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for InterestOnlyIndicator.",
+      "source": "$/loan/InterestOnlyIndicator"
+    },
+    "complete-166": {
+      "field_key": "166:7c8c858e13df",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PrepaymentPenaltyIndicator.",
+      "source": "$/loan/PrepaymentPenaltyIndicator"
+    },
+    "complete-170": {
+      "field_key": "170:602bed7c81f4",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanIdentifier.",
+      "source": "$/loan/LoanIdentifier"
+    },
+    "complete-470": {
+      "field_key": "470:5ccf8c5362f8",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanOriginationSystemVendorIdentifier.",
+      "source": "$/loan/LoanOriginationSystemVendorIdentifier"
+    },
+    "complete-471": {
+      "field_key": "471:30eb552f87e3",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanOriginationSystemVersionIdentifier.",
+      "source": "$/loan/LoanOriginationSystemVersionIdentifier"
+    },
+    "complete-193": {
+      "field_key": "193:da3d6fa6abae",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BaseLoanAmount.",
+      "source": "$/loan/BaseLoanAmount"
+    },
+    "complete-194": {
+      "field_key": "194:aa843dfa2d54",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LienPriorityType.",
+      "source": "$/loan/LienPriorityType"
+    },
+    "complete-200": {
+      "field_key": "200:f310a0557675",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for NoteRatePercent.",
+      "source": "$/loan/NoteRatePercent"
+    },
+    "complete-237": {
+      "field_key": "237:d954e1437540",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BorrowerBirthDate.",
+      "source": "@/BorrowerBirthDate"
+    },
+    "complete-481": {
+      "field_key": "481:014864a08c19",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for JointAssetLiabilityReportingType.",
+      "source": "@/JointAssetLiabilityReportingType"
+    },
+    "complete-244": {
+      "field_key": "244:c3fc4a0c6b49",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for MaritalStatusType.",
+      "source": "@/MaritalStatusType"
+    },
+    "complete-262": {
+      "field_key": "262:a8edfcc1cd72",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BankruptcyIndicator.",
+      "source": "@/BankruptcyIndicator"
+    },
+    "complete-263": {
+      "field_key": "263:e50c72181473",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for CitizenshipResidencyType.",
+      "source": "@/CitizenshipResidencyType"
+    },
+    "complete-269": {
+      "field_key": "269:5871158384f8",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for IntentToOccupyType.",
+      "source": "@/IntentToOccupyType"
+    },
+    "complete-273": {
+      "field_key": "273:b25f9c1da5e2",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PriorPropertyDeedInLieuConveyedIndicator.",
+      "source": "@/PriorPropertyDeedInLieuConveyedIndicator"
+    },
+    "complete-274": {
+      "field_key": "274:7c19e4da42e2",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PriorPropertyForeclosureCompletedIndicator.",
+      "source": "@/PriorPropertyForeclosureCompletedIndicator"
+    },
+    "complete-275": {
+      "field_key": "275:198cff5adb40",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PriorPropertyShortSaleCompletedIndicator.",
+      "source": "@/PriorPropertyShortSaleCompletedIndicator"
+    },
+    "complete-278": {
+      "field_key": "278:68f702b21269",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PropertyProposedCleanEnergyLienIndicator.",
+      "source": "@/PropertyProposedCleanEnergyLienIndicator"
+    },
+    "complete-280": {
+      "field_key": "280:a0470950df69",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for UndisclosedBorrowedFundsIndicator.",
+      "source": "@/UndisclosedBorrowedFundsIndicator"
+    },
+    "complete-282": {
+      "field_key": "282:399a3c6947fb",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for UndisclosedCreditApplicationIndicator.",
+      "source": "@/UndisclosedCreditApplicationIndicator"
+    },
+    "complete-283": {
+      "field_key": "283:1e915b1fdc97",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for UndisclosedMortgageApplicationIndicator.",
+      "source": "@/UndisclosedMortgageApplicationIndicator"
+    },
+    "complete-321": {
+      "field_key": "321:21d8b447938b",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpensePaymentAmount.",
+      "source": "@/HousingExpensePaymentAmount"
+    },
+    "complete-322": {
+      "field_key": "322:834cdc91c234",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpenseTimingType.",
+      "source": "@/HousingExpenseTimingType"
+    },
+    "complete-323": {
+      "field_key": "323:f3188fa147bf",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for HousingExpenseType.",
+      "source": "@/HousingExpenseType"
+    },
+    "complete-326": {
+      "field_key": "326:a5a5053cccc4",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for AddressLineText.",
+      "source": "@/AddressLineText"
+    },
+    "complete-329": {
+      "field_key": "329:3a847fbc6ba5",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for CityName.",
+      "source": "@/CityName"
+    },
+    "complete-331": {
+      "field_key": "331:26bce1d38082",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PostalCode.",
+      "source": "@/PostalCode"
+    },
+    "complete-332": {
+      "field_key": "332:c6acf1dfd3e9",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for StateCode.",
+      "source": "@/StateCode"
+    },
+    "complete-334": {
+      "field_key": "334:232fa48226ac",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BorrowerResidencyBasisType.",
+      "source": "@/BorrowerResidencyBasisType"
+    },
+    "complete-335": {
+      "field_key": "335:32d0ef160197",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BorrowerResidencyDurationMonthsCount.",
+      "source": "@/BorrowerResidencyDurationMonthsCount"
+    },
+    "complete-336": {
+      "field_key": "336:466b607bfa3e",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for BorrowerResidencyType.",
+      "source": "@/BorrowerResidencyType"
+    },
+    "complete-338": {
+      "field_key": "338:d091c8d6e670",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for TaxpayerIdentifierType.",
+      "source": "@/TaxpayerIdentifierType"
+    },
+    "complete-339": {
+      "field_key": "339:f415143ad8c5",
+      "status": "confirmed",
+      "reason": "Authored constant for the bundled fabricated conventional purchase only. Never a client default.",
+      "source": "@/taxId"
+    },
+    "complete-431": {
+      "field_key": "431:c19afe7b999d",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for ServiceType.",
+      "source": "$/request/ServiceType"
+    },
+    "complete-436": {
+      "field_key": "436:ed6ac69003c9",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PartyRoleIdentifier.",
+      "source": "$/request/PartyRoleIdentifier"
+    },
+    "complete-437": {
+      "field_key": "437:9c5dc63b38bb",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for PartyRoleType.",
+      "source": "$/request/PartyRoleType"
+    },
+    "complete-428": {
+      "field_key": "428:bae3458afcf8",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for LoanStatusIdentifier.",
+      "source": "$/loan/LoanStatusIdentifier"
+    },
+    "complete-52": {
+      "field_key": "52:150a3037d4f4",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for AttachmentType.",
+      "source": "$/request/AttachmentType"
+    },
+    "complete-55": {
+      "field_key": "55:3aee4719fb47",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for ConstructionMethodType.",
+      "source": "$/request/ConstructionMethodType"
+    },
+    "complete-80": {
+      "field_key": "80:6dfd06abcbfd",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for SalesContractAmount.",
+      "source": "$/request/SalesContractAmount"
+    },
+    "complete-284": {
+      "field_key": "284:36c44595c6df",
+      "status": "confirmed",
+      "reason": "Read the supplied application field for SpecialBorrowerSellerRelationshipIndicator.",
+      "source": "@/SpecialBorrowerSellerRelationshipIndicator"
+    },
+    "CurrentIncomeMonthlyTotalAmount": {
+      "field_key": "256:27903d176303",
+      "source": "@/monthlyAmount",
+      "status": "confirmed",
+      "reason": "Read CurrentIncomeMonthlyTotalAmount from the current record within this borrower.",
+      "transform": "decimal2"
+    },
+    "EmploymentIncomeIndicator": {
+      "field_key": "257:330dc312d4ff",
+      "source": "@/employment",
+      "status": "confirmed",
+      "reason": "Read EmploymentIncomeIndicator from the current record within this borrower."
+    },
+    "IncomeType": {
+      "field_key": "258:75c373f95aaa",
+      "source": "@/type",
+      "status": "confirmed",
+      "reason": "Read IncomeType from the current record within this borrower."
+    },
+    "IncomeTypeOtherDescription": {
+      "field_key": "259:ee047e5d773c",
+      "source": "@/otherType",
+      "status": "confirmed",
+      "reason": "Read IncomeTypeOtherDescription from the current record within this borrower.",
+      "on_missing": "omit"
+    },
+    "EmploymentBorrowerSelfEmployedIndicator": {
+      "field_key": "297:a874e214fa25",
+      "source": "@/selfEmployed",
+      "status": "confirmed",
+      "reason": "Read EmploymentBorrowerSelfEmployedIndicator from the current record within this borrower."
+    },
+    "EmploymentClassificationType": {
+      "field_key": "298:3cd620eef487",
+      "source": "@/classification",
+      "status": "confirmed",
+      "reason": "Read EmploymentClassificationType from the current record within this borrower."
+    },
+    "EmploymentMonthlyIncomeAmount": {
+      "field_key": "300:0fd85e9175f1",
+      "source": "@/monthlyIncome",
+      "status": "confirmed",
+      "reason": "Read EmploymentMonthlyIncomeAmount from the current record within this borrower.",
+      "on_missing": "omit",
+      "transform": "decimal2"
+    },
+    "EmploymentPositionDescription": {
+      "field_key": "301:1be8e6857fb7",
+      "source": "@/position",
+      "status": "confirmed",
+      "reason": "Read EmploymentPositionDescription from the current record within this borrower.",
+      "on_missing": "omit"
+    },
+    "EmploymentStartDate": {
+      "field_key": "302:e43ea30211f2",
+      "source": "@/startDate",
+      "status": "confirmed",
+      "reason": "Read EmploymentStartDate from the current record within this borrower."
+    },
+    "EmploymentStatusType": {
+      "field_key": "303:4c436de60234",
+      "source": "@/status",
+      "status": "confirmed",
+      "reason": "Read EmploymentStatusType from the current record within this borrower."
+    },
+    "EmploymentTimeInLineOfWorkMonthsCount": {
+      "field_key": "304:53714d58ccc9",
+      "source": "@/months",
+      "status": "confirmed",
+      "reason": "Read EmploymentTimeInLineOfWorkMonthsCount from the current record within this borrower."
+    },
+    "OwnershipInterestType": {
+      "field_key": "305:3be313a9566b",
+      "source": "@/ownershipInterest",
+      "status": "confirmed",
+      "reason": "Read OwnershipInterestType from the current record within this borrower.",
+      "on_missing": "omit"
+    },
+    "SpecialBorrowerEmployerRelationshipIndicator": {
+      "field_key": "306:19ec3dc9cd49",
+      "source": "@/specialRelationship",
+      "status": "confirmed",
+      "reason": "Read SpecialBorrowerEmployerRelationshipIndicator from the current record within this borrower."
+    },
+    "FullName": {
+      "field_key": "290:0742d51deea9",
+      "source": "@/name",
+      "status": "confirmed",
+      "reason": "Read FullName from the current record within this borrower."
+    }
+  },
+  "template": {
+    "tag": "MESSAGE",
+    "children": [
+      {
+        "tag": "ABOUT_VERSIONS",
+        "children": [
+          {
+            "tag": "ABOUT_VERSION",
+            "children": [
+              {
+                "tag": "AboutVersionIdentifier",
+                "text": {
+                  "mapping": "service-version"
+                }
+              },
+              {
+                "tag": "DataVersionIdentifier",
+                "text": {
+                  "mapping": "data-version"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "tag": "DEAL_SETS",
+        "children": [
+          {
+            "tag": "DEAL_SET",
+            "children": [
+              {
+                "tag": "DEALS",
+                "children": [
+                  {
+                    "tag": "DEAL",
+                    "children": [
+                      {
+                        "tag": "ABOUT_VERSIONS",
+                        "children": [
+                          {
+                            "tag": "ABOUT_VERSION",
+                            "children": [
+                              {
+                                "tag": "DataVersionName",
+                                "text": {
+                                  "mapping": "complete-4.7"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "ASSETS",
+                        "children": [
+                          {
+                            "tag": "ASSET",
+                            "children": [
+                              {
+                                "tag": "ASSET_DETAIL",
+                                "children": [
+                                  {
+                                    "tag": "AssetCashOrMarketValueAmount",
+                                    "text": {
+                                      "mapping": "asset-value"
+                                    }
+                                  },
+                                  {
+                                    "tag": "AssetType",
+                                    "text": {
+                                      "mapping": "asset-type"
+                                    }
+                                  },
+                                  {
+                                    "tag": "AssetTypeOtherDescription",
+                                    "text": {
+                                      "mapping": "asset-other"
+                                    }
+                                  }
+                                ]
+                              }
+                            ],
+                            "repeat": "$/assets",
+                            "attributes": {
+                              "SequenceNumber": {
+                                "source": "@/__link/sequence"
+                              },
+                              "xlink:label": {
+                                "source": "@/__link/label"
+                              }
+                            }
+                          }
+                        ],
+                        "omit_empty": true
+                      },
+                      {
+                        "tag": "COLLATERALS",
+                        "children": [
+                          {
+                            "tag": "COLLATERAL",
+                            "children": [
+                              {
+                                "tag": "SUBJECT_PROPERTY",
+                                "children": [
+                                  {
+                                    "tag": "PROPERTY_DETAIL",
+                                    "children": [
+                                      {
+                                        "tag": "AttachmentType",
+                                        "text": {
+                                          "mapping": "complete-52"
+                                        }
+                                      },
+                                      {
+                                        "tag": "ConstructionMethodType",
+                                        "text": {
+                                          "mapping": "complete-55"
+                                        }
+                                      },
+                                      {
+                                        "tag": "FinancedUnitCount",
+                                        "text": {
+                                          "mapping": "complete-58"
+                                        }
+                                      },
+                                      {
+                                        "tag": "PropertyExistingCleanEnergyLienIndicator",
+                                        "text": {
+                                          "mapping": "complete-64"
+                                        }
+                                      },
+                                      {
+                                        "tag": "PropertyInProjectIndicator",
+                                        "text": {
+                                          "mapping": "complete-66"
+                                        }
+                                      },
+                                      {
+                                        "tag": "PropertyUsageType",
+                                        "text": {
+                                          "mapping": "complete-69"
+                                        }
+                                      },
+                                      {
+                                        "tag": "PUDIndicator",
+                                        "text": {
+                                          "mapping": "complete-51"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "SALES_CONTRACTS",
+                                    "children": [
+                                      {
+                                        "tag": "SALES_CONTRACT",
+                                        "children": [
+                                          {
+                                            "tag": "SALES_CONTRACT_DETAIL",
+                                            "children": [
+                                              {
+                                                "tag": "SalesContractAmount",
+                                                "text": {
+                                                  "mapping": "complete-80"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "LOANS",
+                        "children": [
+                          {
+                            "tag": "LOAN",
+                            "attributes": {
+                              "LoanRoleType": {
+                                "mapping": "loan-role"
+                              },
+                              "SequenceNumber": {
+                                "mapping": "complete-201.5"
+                              }
+                            },
+                            "children": [
+                              {
+                                "tag": "AMORTIZATION",
+                                "children": [
+                                  {
+                                    "tag": "AMORTIZATION_RULE",
+                                    "children": [
+                                      {
+                                        "tag": "AmortizationType",
+                                        "text": {
+                                          "mapping": "complete-114"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanAmortizationPeriodCount",
+                                        "text": {
+                                          "mapping": "complete-116"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanAmortizationPeriodType",
+                                        "text": {
+                                          "mapping": "complete-117"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "DOCUMENT_SPECIFIC_DATA_SETS",
+                                "children": [
+                                  {
+                                    "tag": "DOCUMENT_SPECIFIC_DATA_SET",
+                                    "children": [
+                                      {
+                                        "tag": "URLA",
+                                        "children": [
+                                          {
+                                            "tag": "URLA_DETAIL",
+                                            "children": [
+                                              {
+                                                "tag": "EstimatedClosingCostsAmount",
+                                                "text": {
+                                                  "mapping": "complete-136"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "HOUSING_EXPENSES",
+                                "children": [
+                                  {
+                                    "tag": "HOUSING_EXPENSE",
+                                    "children": [
+                                      {
+                                        "tag": "HousingExpensePaymentAmount",
+                                        "text": {
+                                          "mapping": "complete-151"
+                                        }
+                                      },
+                                      {
+                                        "tag": "HousingExpenseTimingType",
+                                        "text": {
+                                          "mapping": "complete-152"
+                                        }
+                                      },
+                                      {
+                                        "tag": "HousingExpenseType",
+                                        "text": {
+                                          "mapping": "complete-153"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "LOAN_DETAIL",
+                                "children": [
+                                  {
+                                    "tag": "BalloonIndicator",
+                                    "text": {
+                                      "mapping": "complete-157"
+                                    }
+                                  },
+                                  {
+                                    "tag": "BuydownTemporarySubsidyFundingIndicator",
+                                    "text": {
+                                      "mapping": "complete-159"
+                                    }
+                                  },
+                                  {
+                                    "tag": "ConstructionLoanIndicator",
+                                    "text": {
+                                      "mapping": "complete-160"
+                                    }
+                                  },
+                                  {
+                                    "tag": "InterestOnlyIndicator",
+                                    "text": {
+                                      "mapping": "complete-164"
+                                    }
+                                  },
+                                  {
+                                    "tag": "PrepaymentPenaltyIndicator",
+                                    "text": {
+                                      "mapping": "complete-166"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "LOAN_IDENTIFIERS",
+                                "children": [
+                                  {
+                                    "tag": "LOAN_IDENTIFIER",
+                                    "repeat": "$/__lpa/lpa",
+                                    "children": [
+                                      {
+                                        "tag": "LoanIdentifier",
+                                        "text": {
+                                          "mapping": "lpa-id"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanIdentifierType",
+                                        "text": {
+                                          "mapping": "lpa-id-type"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanIdentifierTypeOtherDescription",
+                                        "text": {
+                                          "mapping": "lpa-id-description"
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "LOAN_IDENTIFIER",
+                                    "children": [
+                                      {
+                                        "tag": "LoanIdentifier",
+                                        "text": {
+                                          "mapping": "complete-170"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanIdentifierType",
+                                        "text": {
+                                          "mapping": "complete-171"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "LOAN_STATUSES",
+                                "children": [
+                                  {
+                                    "tag": "LOAN_STATUS",
+                                    "children": [
+                                      {
+                                        "tag": "LoanStatusIdentifier",
+                                        "text": {
+                                          "mapping": "complete-428"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "ORIGINATION_SYSTEMS",
+                                "children": [
+                                  {
+                                    "tag": "ORIGINATION_SYSTEM",
+                                    "children": [
+                                      {
+                                        "tag": "LoanOriginationSystemVendorIdentifier",
+                                        "text": {
+                                          "mapping": "complete-470"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LoanOriginationSystemVersionIdentifier",
+                                        "text": {
+                                          "mapping": "complete-471"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "TERMS_OF_LOAN",
+                                "children": [
+                                  {
+                                    "tag": "BaseLoanAmount",
+                                    "text": {
+                                      "mapping": "complete-193"
+                                    }
+                                  },
+                                  {
+                                    "tag": "LienPriorityType",
+                                    "text": {
+                                      "mapping": "complete-194"
+                                    }
+                                  },
+                                  {
+                                    "tag": "LoanPurposeType",
+                                    "text": {
+                                      "mapping": "loan-purpose"
+                                    }
+                                  },
+                                  {
+                                    "tag": "MortgageType",
+                                    "text": {
+                                      "mapping": "mortgage-type"
+                                    }
+                                  },
+                                  {
+                                    "tag": "NoteRatePercent",
+                                    "text": {
+                                      "mapping": "complete-200"
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "UNDERWRITING",
+                                "children": [
+                                  {
+                                    "tag": "AUTOMATED_UNDERWRITINGS",
+                                    "children": [
+                                      {
+                                        "tag": "AUTOMATED_UNDERWRITING",
+                                        "repeat": "$/__lpa/aus",
+                                        "children": [
+                                          {
+                                            "tag": "AutomatedUnderwritingCaseIdentifier",
+                                            "text": {
+                                              "mapping": "aus-id"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "PARTIES",
+                        "children": [
+                          {
+                            "tag": "PARTY",
+                            "children": [
+                              {
+                                "tag": "INDIVIDUAL",
+                                "children": [
+                                  {
+                                    "tag": "NAME",
+                                    "children": [
+                                      {
+                                        "tag": "FirstName",
+                                        "text": {
+                                          "mapping": "borrower-first"
+                                        }
+                                      },
+                                      {
+                                        "tag": "LastName",
+                                        "text": {
+                                          "mapping": "borrower-last"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "ROLES",
+                                "children": [
+                                  {
+                                    "tag": "ROLE",
+                                    "children": [
+                                      {
+                                        "tag": "BORROWER",
+                                        "children": [
+                                          {
+                                            "tag": "BORROWER_DETAIL",
+                                            "children": [
+                                              {
+                                                "tag": "BorrowerBirthDate",
+                                                "text": {
+                                                  "mapping": "complete-237"
+                                                }
+                                              },
+                                              {
+                                                "tag": "JointAssetLiabilityReportingType",
+                                                "text": {
+                                                  "mapping": "complete-481"
+                                                }
+                                              },
+                                              {
+                                                "tag": "MaritalStatusType",
+                                                "text": {
+                                                  "mapping": "complete-244"
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "CURRENT_INCOME",
+                                            "children": [
+                                              {
+                                                "tag": "CURRENT_INCOME_ITEMS",
+                                                "children": [
+                                                  {
+                                                    "tag": "CURRENT_INCOME_ITEM",
+                                                    "repeat": "@/incomes",
+                                                    "attributes": {
+                                                      "SequenceNumber": {
+                                                        "source": "@/__link/sequence"
+                                                      },
+                                                      "xlink:label": {
+                                                        "source": "@/__link/label"
+                                                      }
+                                                    },
+                                                    "children": [
+                                                      {
+                                                        "tag": "CURRENT_INCOME_ITEM_DETAIL",
+                                                        "children": [
+                                                          {
+                                                            "tag": "CurrentIncomeMonthlyTotalAmount",
+                                                            "text": {
+                                                              "mapping": "CurrentIncomeMonthlyTotalAmount"
+                                                            }
+                                                          },
+                                                          {
+                                                            "tag": "EmploymentIncomeIndicator",
+                                                            "text": {
+                                                              "mapping": "EmploymentIncomeIndicator"
+                                                            }
+                                                          },
+                                                          {
+                                                            "tag": "IncomeType",
+                                                            "text": {
+                                                              "mapping": "IncomeType"
+                                                            }
+                                                          },
+                                                          {
+                                                            "tag": "IncomeTypeOtherDescription",
+                                                            "text": {
+                                                              "mapping": "IncomeTypeOtherDescription"
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ],
+                                                "omit_empty": true
+                                              }
+                                            ],
+                                            "omit_empty": true
+                                          },
+                                          {
+                                            "tag": "DECLARATION",
+                                            "children": [
+                                              {
+                                                "tag": "DECLARATION_DETAIL",
+                                                "children": [
+                                                  {
+                                                    "tag": "BankruptcyIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-262"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "CitizenshipResidencyType",
+                                                    "text": {
+                                                      "mapping": "complete-263"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "IntentToOccupyType",
+                                                    "text": {
+                                                      "mapping": "complete-269"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "PriorPropertyDeedInLieuConveyedIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-273"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "PriorPropertyForeclosureCompletedIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-274"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "PriorPropertyShortSaleCompletedIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-275"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "PropertyProposedCleanEnergyLienIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-278"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "UndisclosedBorrowedFundsIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-280"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "UndisclosedCreditApplicationIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-282"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "UndisclosedMortgageApplicationIndicator",
+                                                    "text": {
+                                                      "mapping": "complete-283"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "EXTENSION",
+                                                    "children": [
+                                                      {
+                                                        "tag": "OTHER",
+                                                        "children": [
+                                                          {
+                                                            "tag": "ulad:DECLARATION_DETAIL_EXTENSION",
+                                                            "children": [
+                                                              {
+                                                                "tag": "ulad:SpecialBorrowerSellerRelationshipIndicator",
+                                                                "text": {
+                                                                  "mapping": "complete-284"
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "EMPLOYERS",
+                                            "children": [
+                                              {
+                                                "tag": "EMPLOYER",
+                                                "repeat": "@/employers",
+                                                "attributes": {
+                                                  "SequenceNumber": {
+                                                    "source": "@/__link/sequence"
+                                                  },
+                                                  "xlink:label": {
+                                                    "source": "@/__link/label"
+                                                  }
+                                                },
+                                                "children": [
+                                                  {
+                                                    "tag": "LEGAL_ENTITY",
+                                                    "children": [
+                                                      {
+                                                        "tag": "LEGAL_ENTITY_DETAIL",
+                                                        "children": [
+                                                          {
+                                                            "tag": "FullName",
+                                                            "text": {
+                                                              "mapping": "FullName"
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "EMPLOYMENT",
+                                                    "children": [
+                                                      {
+                                                        "tag": "EmploymentBorrowerSelfEmployedIndicator",
+                                                        "text": {
+                                                          "mapping": "EmploymentBorrowerSelfEmployedIndicator"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentClassificationType",
+                                                        "text": {
+                                                          "mapping": "EmploymentClassificationType"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentMonthlyIncomeAmount",
+                                                        "text": {
+                                                          "mapping": "EmploymentMonthlyIncomeAmount"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentPositionDescription",
+                                                        "text": {
+                                                          "mapping": "EmploymentPositionDescription"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentStartDate",
+                                                        "text": {
+                                                          "mapping": "EmploymentStartDate"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentStatusType",
+                                                        "text": {
+                                                          "mapping": "EmploymentStatusType"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "EmploymentTimeInLineOfWorkMonthsCount",
+                                                        "text": {
+                                                          "mapping": "EmploymentTimeInLineOfWorkMonthsCount"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "OwnershipInterestType",
+                                                        "text": {
+                                                          "mapping": "OwnershipInterestType"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "SpecialBorrowerEmployerRelationshipIndicator",
+                                                        "text": {
+                                                          "mapping": "SpecialBorrowerEmployerRelationshipIndicator"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ],
+                                            "omit_empty": true
+                                          },
+                                          {
+                                            "tag": "HOUSING_EXPENSES",
+                                            "children": [
+                                              {
+                                                "tag": "HOUSING_EXPENSE",
+                                                "children": [
+                                                  {
+                                                    "tag": "HousingExpensePaymentAmount",
+                                                    "text": {
+                                                      "mapping": "complete-321"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "HousingExpenseTimingType",
+                                                    "text": {
+                                                      "mapping": "complete-322"
+                                                    }
+                                                  },
+                                                  {
+                                                    "tag": "HousingExpenseType",
+                                                    "text": {
+                                                      "mapping": "complete-323"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "RESIDENCES",
+                                            "children": [
+                                              {
+                                                "tag": "RESIDENCE",
+                                                "children": [
+                                                  {
+                                                    "tag": "ADDRESS",
+                                                    "children": [
+                                                      {
+                                                        "tag": "AddressLineText",
+                                                        "text": {
+                                                          "mapping": "complete-326"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "CityName",
+                                                        "text": {
+                                                          "mapping": "complete-329"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "PostalCode",
+                                                        "text": {
+                                                          "mapping": "complete-331"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "StateCode",
+                                                        "text": {
+                                                          "mapping": "complete-332"
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "RESIDENCE_DETAIL",
+                                                    "children": [
+                                                      {
+                                                        "tag": "BorrowerResidencyBasisType",
+                                                        "text": {
+                                                          "mapping": "complete-334"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "BorrowerResidencyDurationMonthsCount",
+                                                        "text": {
+                                                          "mapping": "complete-335"
+                                                        }
+                                                      },
+                                                      {
+                                                        "tag": "BorrowerResidencyType",
+                                                        "text": {
+                                                          "mapping": "complete-336"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "ROLE_DETAIL",
+                                        "children": [
+                                          {
+                                            "tag": "PartyRoleType",
+                                            "text": {
+                                              "mapping": "borrower-role"
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "attributes": {
+                                      "SequenceNumber": {
+                                        "source": "@/__link/sequence"
+                                      },
+                                      "xlink:label": {
+                                        "source": "@/__link/label"
+                                      }
+                                    }
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "TAXPAYER_IDENTIFIERS",
+                                "children": [
+                                  {
+                                    "tag": "TAXPAYER_IDENTIFIER",
+                                    "children": [
+                                      {
+                                        "tag": "TaxpayerIdentifierType",
+                                        "text": {
+                                          "mapping": "complete-338"
+                                        }
+                                      },
+                                      {
+                                        "tag": "TaxpayerIdentifierValue",
+                                        "text": {
+                                          "mapping": "complete-339"
+                                        }
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "repeat": "$/borrowers"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "RELATIONSHIPS",
+                        "children": [
+                          {
+                            "tag": "RELATIONSHIP",
+                            "repeat": "$/__relationships",
+                            "attributes": {
+                              "SequenceNumber": {
+                                "source": "@/sequence"
+                              },
+                              "xlink:arcrole": {
+                                "source": "@/arcrole"
+                              },
+                              "xlink:from": {
+                                "source": "@/from"
+                              },
+                              "xlink:to": {
+                                "source": "@/to"
+                              }
+                            }
+                          }
+                        ],
+                        "omit_empty": true
+                      },
+                      {
+                        "tag": "SERVICES",
+                        "children": [
+                          {
+                            "tag": "SERVICE",
+                            "children": [
+                              {
+                                "tag": "EXTENSION",
+                                "children": [
+                                  {
+                                    "tag": "OTHER",
+                                    "children": [
+                                      {
+                                        "tag": "lpa:SERVICE_EXTENSION",
+                                        "children": [
+                                          {
+                                            "tag": "lpa:SERVICE_DETAIL",
+                                            "children": [
+                                              {
+                                                "tag": "lpa:ServiceType",
+                                                "text": {
+                                                  "mapping": "complete-431"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "PARTIES",
+            "children": [
+              {
+                "tag": "PARTY",
+                "children": [
+                  {
+                    "tag": "ROLES",
+                    "children": [
+                      {
+                        "tag": "ROLE",
+                        "children": [
+                          {
+                            "tag": "PARTY_ROLE_IDENTIFIERS",
+                            "children": [
+                              {
+                                "tag": "PARTY_ROLE_IDENTIFIER",
+                                "children": [
+                                  {
+                                    "tag": "PartyRoleIdentifier",
+                                    "text": {
+                                      "mapping": "complete-436"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "ROLE_DETAIL",
+                            "children": [
+                              {
+                                "tag": "PartyRoleType",
+                                "text": {
+                                  "mapping": "complete-437"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "attributes": {
+      "MISMOReferenceModelIdentifier": {
+        "mapping": "reference-model"
+      }
+    }
+  },
+  "decisions": [
+    "All names, amounts and labels are fabricated test data.",
+    "Runtime supplies reserved __lpa.lpa and __lpa.aus collections from stored identifiers. They are empty initially; explicit resubmission serializes received IDs."
+  ],
+  "unresolved": [],
+  "synthetic": true,
+  "validation_context": {
+    "context_format": 1,
+    "facts": [
+      {
+        "name": "accessory_units_exist",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "additional_document_formats_requested",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "aliases_exist",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "aliases_exist",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "appraisal_identifier_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "asset_holder_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:ASSETS[1]/mismo:ASSET[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "collateral_warranty_relief_requested",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "credit_extenuating_or_inaccurate_information",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "credit_extenuating_or_inaccurate_information",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "current_self_employment_classification_reviewed",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]/mismo:EMPLOYERS[1]/mismo:EMPLOYER[1]",
+        "value": true,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "current_self_employment_classification_reviewed",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]/mismo:EMPLOYERS[1]/mismo:EMPLOYER[1]",
+        "value": true,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "dependent_count_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "dependent_count_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "discount_points_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_307_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_307_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_308_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_308_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_309_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_309_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_310_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_310_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_311_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_311_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_312_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_312_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_313_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_313_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_314.5_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_314.5_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_314_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_314_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_315_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_315_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_317_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_317_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_319_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "field_319_supplied",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "financed_mi_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "homeownership_education_required",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "homeownership_education_required",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "judgment_information_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "judgment_information_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "lender_paid_closing_costs",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "loan_program_applies",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "mailing_address_differs",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "mailing_address_differs",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "merged_credit_or_infile_repull_requested",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "mers_registered",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "middle_name_exists",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "middle_name_exists",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "mixed_usage_information_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "positive_rental_history_provision",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "prepaid_estimate_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "previous_employment_required",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "previous_employment_required",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "previously_submitted",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "projected_reserves_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "property_data_identifier_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "property_in_trust",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "property_owner_information_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "residual_income_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "sales_or_excess_financing_concessions",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_language_refused",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_language_refused",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_language_selected",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_language_selected",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_other_language_written",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "scif_other_language_written",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "seller_credits_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "separate_address_unit",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]/mismo:RESIDENCES[1]/mismo:RESIDENCE[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "separate_address_unit",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]/mismo:ROLES[1]/mismo:ROLE[1]/mismo:BORROWER[1]/mismo:RESIDENCES[1]/mismo:RESIDENCE[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "suffix_exists",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "suffix_exists",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:PARTIES[1]/mismo:PARTY[2]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "total_mi_fee_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "universal_loan_identifier_available",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "unrepresented_loan_feature",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]/mismo:LOANS[1]/mismo:LOAN[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      },
+      {
+        "name": "verification_report_requested",
+        "scope": "/request:LPALoanAssessmentServiceRequest[1]/mismo:MESSAGE[1]/mismo:DEAL_SETS[1]/mismo:DEAL_SET[1]/mismo:DEALS[1]/mismo:DEAL[1]",
+        "value": false,
+        "basis": "Reviewed against this fabricated application only."
+      }
+    ]
+  },
+  "application_graph": {
+    "borrowers": "$/borrowers",
+    "borrower_id": "@/id",
+    "incomes": "@/incomes",
+    "employers": "@/employers",
+    "employer_id": "@/id",
+    "income_employer_id": "@/employerId",
+    "employment_indicator": "@/employment",
+    "ownership": [
+      {
+        "source": "$/assets",
+        "type": "ASSET",
+        "owners": "@/ownerIds"
+      }
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+using System.Xml.Linq;
+// Generated offline field projection. Use the shared validator before consuming XML.
+using System;
+using System.IO;
+using System.Numerics;
+using System.Globalization;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+
+public static class ApprovedProjection
+{
+    public record Field(string Key, string Path, string Value);
+    static string b(string text) => Encoding.UTF8.GetString(Convert.FromBase64String(text));
+    static void Check(bool ok)
+    {
+        if (!ok) throw new InvalidDataException("Review or application contract mismatch");
+    }
+    static void pin(string dir, string file, string sha)
+    {
+        var hash = SHA256.HashData(File.ReadAllBytes(Path.Combine(dir,file)));
+        Check(Convert.ToHexString(hash).Equals(sha,StringComparison.OrdinalIgnoreCase));
+    }
+    static string Name(string key) => key.Replace("~1","/").Replace("~0","~");
+    static JsonElement Get(JsonElement x, string path)
+    {
+        foreach (string part in path.Substring(2).Split('/')) {
+            if (!x.TryGetProperty(Name(part), out var v)) return default;
+            x=v;
+        }
+        return x;
+    }
+    static bool Integer(JsonElement x) => x.ValueKind==JsonValueKind.Number &&
+        Regex.IsMatch(x.GetRawText(),@"\A-?[0-9]+\z");
+    static string Id(JsonElement x)
+    {
+        Check(Integer(x) || x.ValueKind==JsonValueKind.String);
+        string key=x.ToString();
+        Check(key.Length>0 && key.Trim()==key);
+        return key;
+    }
+    static void owners(JsonElement data, string path, string keys, HashSet<string> ids)
+    {
+        foreach (var item in Get(data,path).EnumerateArray()) {
+            var seen = new HashSet<string>();
+            foreach (var v in Get(item,keys).EnumerateArray()) Check(ids.Contains(Id(v)) && seen.Add(Id(v)));
+            Check(seen.Count>0);
+        }
+    }
+    static void Graph(JsonElement data)
+    {
+        var ids = new HashSet<string>();
+        var people = Get(data,$borrowers);
+        Check(people.GetArrayLength() is >=1 and <= $maximum);
+        foreach (var person in people.EnumerateArray()) {
+            Check(ids.Add(Id(Get(person,$borrower_id))));
+            var jobs = new HashSet<string>();
+            foreach (var job in Get(person,$employers).EnumerateArray()) Check(jobs.Add(Id(Get(job,$employer_id))));
+            foreach (var row in Get(person,$incomes).EnumerateArray()) {
+                var employer = Get(row,$income_employer_id);
+                Check(Get(row,$employment_indicator).GetBoolean() ? jobs.Contains(Id(employer)) :
+                    employer.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined);
+            }
+        }
+        $ownership
+        $lifecycle
+    }
+    static readonly Dictionary<string,HashSet<string>> Allowed = new();
+    static void allow(string path, string kinds) => Allowed.Add(path,new HashSet<string>(kinds.Split(' ')));
+    static ApprovedProjection()
+    {
+        $shape
+        RegisterContracts();
+    }
+    static void Validate(JsonElement x, string path)
+    {
+        string kind = x.ValueKind switch {
+            JsonValueKind.String => "string", JsonValueKind.True or JsonValueKind.False => "boolean",
+            JsonValueKind.Array => "array", JsonValueKind.Object => "object", JsonValueKind.Null => "null",
+            _ => Integer(x) ? "integer" : "unsupported"
+        };
+        Check(Allowed.TryGetValue(path,out var kinds) && kinds.Contains(kind));
+        if (kind=="array") foreach (var v in x.EnumerateArray()) Validate(v,path+"/*");
+        if (kind=="object") {
+            var seen = new HashSet<string>();
+            foreach (var p in x.EnumerateObject()) {
+                Check(p.Name!="*" && seen.Add(p.Name));
+                Validate(p.Value,path+"/"+p.Name.Replace("~","~0").Replace("/","~1"));
+            }
+        }
+    }
+    static BigInteger ExactAmount(JsonElement value)
+    {
+        Check(Integer(value) || value.ValueKind==JsonValueKind.String);
+        var text=value.ToString();
+        Check(Regex.IsMatch(text,@"\A-?[0-9]{1,15}(?:[.][0-9]{1,6})?\z"));
+        var digits=text.Split('.');
+        return BigInteger.Parse(digits[0]+(digits.Length==2?digits[1]:"").PadRight(6,'0'),CultureInfo.InvariantCulture);
+    }
+    static string Format(JsonElement x, string transform, string[] pairs, JsonElement parent)
+    {
+        Check(Integer(x) || x.ValueKind is JsonValueKind.True or JsonValueKind.False or JsonValueKind.String);
+        string text = x.ValueKind==JsonValueKind.String ? x.ToString() : x.GetRawText();
+        if (transform=="date_iso") {
+            string fmt=pairs[0].Replace("mm","MM").Replace("/","'/'");
+            Check(x.ValueKind==JsonValueKind.String && text.Length==pairs[0].Length && Regex.IsMatch(text,@"\A[0-9/-]+\z"));
+            return DateTime.ParseExact(text,fmt,CultureInfo.InvariantCulture).ToString("yyyy-MM-dd",CultureInfo.InvariantCulture);
+        }
+        if (transform=="amount_ratio") {
+            var amount=ExactAmount(x);
+            if (pairs.Length==4) {
+                var supplement=ExactAmount(parent.GetProperty(pairs[3]));
+                if (parent.GetProperty(pairs[2]).GetBoolean()) amount+=supplement;
+            }
+            var cents=BigInteger.DivRem(amount*BigInteger.Parse(pairs[0],CultureInfo.InvariantCulture),
+                BigInteger.Parse(pairs[1],CultureInfo.InvariantCulture)*10000,out var remainder);
+            Check(remainder.IsZero);
+            var digits=BigInteger.Abs(cents).ToString(CultureInfo.InvariantCulture).PadLeft(3,'0');
+            return (cents.Sign<0?"-":"")+digits[..^2]+"."+digits[^2..];
+        }
+        if (transform=="identity") return text;
+        if (transform=="decimal2") {
+            Check(Regex.IsMatch(text,@"\A-?[0-9]{1,26}(?:[.][0-9]{1,26})?\z"));
+            var parts=text.TrimStart('-').Split('.');
+            var whole=parts[0].TrimStart('0');
+            var fraction=parts.Length>1 ? parts[1].TrimEnd('0') : "";
+            Check(fraction.Length<=2);
+            return (text.StartsWith('-') ? "-" : "")+(whole=="" ? "0" : whole)+"."+fraction.PadRight(2,'0');
+        }
+        if (transform=="enum") for (int i=0; i<pairs.Length; i+=2)
+            if (text==pairs[i]) return pairs[i+1];
+        throw new InvalidDataException("No approved conversion");
+    }
+    static void walk(JsonElement data, string path, string key, string transform, bool omit,
+                     string[] pairs, List<Field> output)
+    {
+        string[] parts=path.Split('/');
+        void Visit(JsonElement x, int i, string current, JsonElement parent)
+        {
+            if (i==parts.Length) output.Add(new Field(key,current,Format(x,transform,pairs,parent)));
+            else if (parts[i]=="*") {
+                int n=0;
+                foreach (var v in x.EnumerateArray()) Visit(v,i+1,current+"/"+n++,x);
+            } else if (x.TryGetProperty(Name(parts[i]),out var next)) Visit(next,i+1,current+"/"+parts[i],x);
+            else Check(omit);
+        }
+        Visit(data,1,"$$",default);
+    }
+    public static IReadOnlyList<Field> Project(JsonElement data, string review)
+    {
+        Check(!File.Exists(Path.Combine(review,"rollback.json")));
+        $pins
+        Validate(data,"$$");
+        Graph(data);
+        var output = new List<Field>();
+        $rules
+        Policy(data,output);
+        return output.AsReadOnly();
+    }
+$policy
+$xml}

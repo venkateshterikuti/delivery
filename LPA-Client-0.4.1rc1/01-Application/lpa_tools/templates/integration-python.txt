@@ -1,0 +1,27 @@
+"""Application adapter around the shared runtime; inject transport, headers and clock.
+
+No FM networking or token-acquisition implementation is included. See the toolkit's
+MOCK_INTEGRATION guide before replacing the mock dependencies in another environment.
+"""
+from pathlib import Path
+from lpa_tools.client import AssessmentClient, PollPolicy
+from lpa_tools.common import read_json
+from lpa_tools.runtime import Toolkit
+from lpa_tools.state import StateStore
+
+class LoanIntegration:
+    def __init__(self, config, state_path, transport, header_provider, clock, policy):
+        toolkit=Toolkit(config)
+        profile=read_json(Path(__file__).with_name('lpa_profile.json'))
+        self.client=AssessmentClient(toolkit,profile,transport,header_provider,clock,StateStore(state_path),policy)
+
+    def submit(self, application, context=None):
+        return self.client.submit(application['application_id'],application,
+                                  application['submission_id'],resubmit=application.get('resubmission',False),
+                                  context=context)
+
+    def poll(self, application_id):
+        return self.client.poll(application_id)
+
+    def result(self, application_id, include_values=False):
+        return self.client.snapshot(application_id, include_values)

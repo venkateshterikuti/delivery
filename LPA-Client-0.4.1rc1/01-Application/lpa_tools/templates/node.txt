@@ -1,0 +1,21 @@
+// Run locally with Node. The application supplies the input and output paths.
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const [python, config, operation, ...args] = process.argv.slice(2);
+const profile = fileURLToPath(new URL('./profile.json', import.meta.url));
+let command;
+if (operation === 'build' && args.length === 3) {
+  command = ['request-build', args[0], '--profile', profile, '--out', args[1], '--report', args[2]];
+} else if (operation === 'mock' && args.length === 2) {
+  command = ['mock-run', args[0], '--profile', profile, '--out', args[1]];
+} else if (operation === 'response' && args.length === 3) {
+  command = ['response-analyze', args[0], '--out', args[1], '--http-status', args[2]];
+} else if (operation === 'replay' && args.length === 2) {
+  command = ['transaction-replay', args[0], '--out', args[1]];
+} else {
+  console.error('Invalid local operation or argument count');
+  process.exit(2);
+}
+const result = spawnSync(python, ['-m', 'lpa_tools', '--config', config, ...command], {stdio: 'inherit', shell: false});
+process.exitCode = result.status ?? 2;

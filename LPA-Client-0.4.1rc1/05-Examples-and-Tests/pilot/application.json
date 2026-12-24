@@ -1,0 +1,197 @@
+{
+  "borrowers": [
+    {
+      "firstName": "Example",
+      "lastName": "BorrowerOne",
+      "taxId": "999000001",
+      "id": "app-A",
+      "employers": [
+        {
+          "id": "job",
+          "name": "Sample Services",
+          "classification": "Primary",
+          "status": "Current",
+          "startDate": "2020-02-01",
+          "months": 75,
+          "specialRelationship": false,
+          "selfEmployed": false
+        }
+      ],
+      "incomes": [
+        {
+          "employment": true,
+          "type": "Base",
+          "monthlyAmount": "4000.25",
+          "employerId": "job"
+        },
+        {
+          "employment": true,
+          "type": "Bonus",
+          "monthlyAmount": "350.00",
+          "employerId": "job"
+        },
+        {
+          "employment": false,
+          "type": "DividendsInterest",
+          "monthlyAmount": "120.00"
+        }
+      ],
+      "BorrowerBirthDate": "1990-01-01",
+      "JointAssetLiabilityReportingType": "NotJointly",
+      "MaritalStatusType": "Unmarried",
+      "BankruptcyIndicator": false,
+      "CitizenshipResidencyType": "USCitizen",
+      "IntentToOccupyType": "No",
+      "PriorPropertyDeedInLieuConveyedIndicator": false,
+      "PriorPropertyForeclosureCompletedIndicator": false,
+      "PriorPropertyShortSaleCompletedIndicator": false,
+      "PropertyProposedCleanEnergyLienIndicator": false,
+      "UndisclosedBorrowedFundsIndicator": false,
+      "UndisclosedCreditApplicationIndicator": false,
+      "UndisclosedMortgageApplicationIndicator": false,
+      "SpecialBorrowerSellerRelationshipIndicator": false,
+      "HousingExpensePaymentAmount": "0.00",
+      "HousingExpenseTimingType": "Present",
+      "HousingExpenseType": "Rent",
+      "AddressLineText": "100 Example Street",
+      "CityName": "Example City",
+      "PostalCode": "20001",
+      "StateCode": "DC",
+      "BorrowerResidencyBasisType": "LivingRentFree",
+      "BorrowerResidencyDurationMonthsCount": "24",
+      "BorrowerResidencyType": "Current",
+      "PartyRoleType": "Borrower",
+      "TaxpayerIdentifierType": "SocialSecurityNumber"
+    },
+    {
+      "firstName": "Sample",
+      "lastName": "BorrowerTwo",
+      "taxId": "999000002",
+      "id": "app-B",
+      "employers": [
+        {
+          "id": "job",
+          "name": "Example Manufacturing",
+          "classification": "Primary",
+          "status": "Current",
+          "startDate": "2020-02-01",
+          "months": 75,
+          "specialRelationship": false,
+          "selfEmployed": false
+        }
+      ],
+      "incomes": [
+        {
+          "employment": true,
+          "type": "Base",
+          "monthlyAmount": "6250.05",
+          "employerId": "job"
+        },
+        {
+          "employment": true,
+          "type": "Bonus",
+          "monthlyAmount": "175.00",
+          "employerId": "job"
+        },
+        {
+          "employment": false,
+          "type": "DividendsInterest",
+          "monthlyAmount": "25.10"
+        }
+      ],
+      "BorrowerBirthDate": "1990-01-01",
+      "JointAssetLiabilityReportingType": "NotJointly",
+      "MaritalStatusType": "Unmarried",
+      "BankruptcyIndicator": false,
+      "CitizenshipResidencyType": "USCitizen",
+      "IntentToOccupyType": "No",
+      "PriorPropertyDeedInLieuConveyedIndicator": false,
+      "PriorPropertyForeclosureCompletedIndicator": false,
+      "PriorPropertyShortSaleCompletedIndicator": false,
+      "PropertyProposedCleanEnergyLienIndicator": false,
+      "UndisclosedBorrowedFundsIndicator": false,
+      "UndisclosedCreditApplicationIndicator": false,
+      "UndisclosedMortgageApplicationIndicator": false,
+      "SpecialBorrowerSellerRelationshipIndicator": false,
+      "HousingExpensePaymentAmount": "0.00",
+      "HousingExpenseTimingType": "Present",
+      "HousingExpenseType": "Rent",
+      "AddressLineText": "100 Example Street",
+      "CityName": "Example City",
+      "PostalCode": "20001",
+      "StateCode": "DC",
+      "BorrowerResidencyBasisType": "LivingRentFree",
+      "BorrowerResidencyDurationMonthsCount": "24",
+      "BorrowerResidencyType": "Current",
+      "PartyRoleType": "Borrower",
+      "TaxpayerIdentifierType": "SocialSecurityNumber"
+    }
+  ],
+  "assets": [
+    {
+      "type": "savings",
+      "value": "0.00",
+      "ownerIds": [
+        "app-A",
+        "app-B"
+      ]
+    },
+    {
+      "type": "other",
+      "otherType": "OtherLiquidAssets",
+      "value": "2500.10",
+      "ownerIds": [
+        "app-B"
+      ]
+    }
+  ],
+  "loan": {
+    "purpose": "Purchase",
+    "AmortizationType": "Fixed",
+    "LoanAmortizationPeriodCount": "360",
+    "LoanAmortizationPeriodType": "Month",
+    "EstimatedClosingCostsAmount": "1000.00",
+    "HousingExpensePaymentAmount": "1",
+    "HousingExpenseTimingType": "Proposed",
+    "HousingExpenseType": "FirstMortgagePrincipalAndInterest",
+    "BalloonIndicator": false,
+    "BuydownTemporarySubsidyFundingIndicator": false,
+    "ConstructionLoanIndicator": false,
+    "InterestOnlyIndicator": false,
+    "PrepaymentPenaltyIndicator": false,
+    "LoanIdentifier": "SYNTHETIC-LOCAL",
+    "LoanIdentifierType": "LenderLoan",
+    "LoanStatusIdentifier": "Prequalification",
+    "LoanOriginationSystemVendorIdentifier": "SYNTHETIC",
+    "LoanOriginationSystemVersionIdentifier": "1.0",
+    "BaseLoanAmount": "150000.00",
+    "LienPriorityType": "FirstLien",
+    "MortgageType": "Conventional",
+    "NoteRatePercent": "6.0000"
+  },
+  "application_id": "synthetic-client-loan",
+  "submission_id": "submission-one",
+  "request": {
+    "MISMOReferenceModelIdentifier": "3.4.032420160128",
+    "AboutVersionIdentifier": "S6.1.00",
+    "DataVersionIdentifier": "6.1.00",
+    "DataVersionName": "LPA_REQUEST",
+    "AttachmentType": "Detached",
+    "ConstructionMethodType": "SiteBuilt",
+    "FinancedUnitCount": "1",
+    "PropertyExistingCleanEnergyLienIndicator": false,
+    "PropertyInProjectIndicator": false,
+    "PropertyUsageType": "PrimaryResidence",
+    "PUDIndicator": false,
+    "SalesContractAmount": "200000.00",
+    "LoanRoleType": "SubjectLoan",
+    "SequenceNumber": "1",
+    "ServiceType": "AutomatedUnderwritingSystem",
+    "PartyRoleIdentifier": "SYNTHETIC",
+    "PartyRoleType": "SubmittingParty"
+  },
+  "identifiers": {
+    "LoanIdentifierType": "Other",
+    "LoanIdentifierTypeOtherDescription": "LoanProductAdvisor"
+  }
+}

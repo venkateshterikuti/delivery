@@ -1,0 +1,791 @@
+LPA-Review-17-Candidate/
+├── Demo/
+│   ├── Pilot/
+│   │   ├── application-tests.log
+│   │   ├── assessment.json
+│   │   ├── changes.patch
+│   │   ├── coverage.json
+│   │   ├── request-1.xml
+│   │   ├── request-2.xml
+│   │   ├── summary.json
+│   │   └── synthetic-upgrade.json
+│   └── V8/
+│       ├── binding-options.json
+│       ├── clarifications.json
+│       ├── dashboard.html
+│       ├── dependency-graph.json
+│       ├── review.xlsx
+│       ├── suggestions.json
+│       └── workflow.diff
+├── LPA-tool/
+│   ├── comparison/
+│   │   ├── demo-summary.json
+│   │   ├── doctor.json
+│   │   ├── files.csv
+│   │   ├── schema-audit.json
+│   │   └── tests.txt
+│   ├── lpa-integration-toolkit/
+│   │   ├── adapters/
+│   │   │   ├── anteroom.md
+│   │   │   ├── claude.md
+│   │   │   ├── codex.md
+│   │   │   ├── copilot.md
+│   │   │   └── README.md
+│   │   ├── api-support/
+│   │   │   └── cte_test.py
+│   │   ├── docs/
+│   │   │   ├── CLIENT_REVIEW.md
+│   │   │   ├── IMPLEMENTATION.md
+│   │   │   ├── MOCK_INTEGRATION.md
+│   │   │   ├── PRODUCT_GUIDE.md
+│   │   │   ├── PRODUCTION_READINESS.md
+│   │   │   ├── RELEASE_VALIDATION.md
+│   │   │   ├── REQUEST_REQUIREMENTS.md
+│   │   │   └── REVIEW17.md
+│   │   ├── examples/
+│   │   │   ├── pilot/
+│   │   │   │   ├── repository/
+│   │   │   │   │   ├── tests/
+│   │   │   │   │   │   └── test_drafts.py
+│   │   │   │   │   └── app.py
+│   │   │   │   ├── application.json
+│   │   │   │   ├── profile.json
+│   │   │   │   └── README.md
+│   │   │   ├── responses/
+│   │   │   │   ├── completed.xml
+│   │   │   │   ├── partial-updated.xml
+│   │   │   │   ├── partial.xml
+│   │   │   │   ├── processing-error.xml
+│   │   │   │   ├── README.md
+│   │   │   │   └── scenario.json
+│   │   │   └── synthetic/
+│   │   │       ├── client.json
+│   │   │       └── profile.json
+│   │   ├── kb/
+│   │   │   └── lpa_v6.1/
+│   │   │       ├── catalog.json
+│   │   │       ├── credit-vendors.json
+│   │   │       ├── errors.json
+│   │   │       ├── feedback-messages.json
+│   │   │       ├── response-fields.json
+│   │   │       └── rules.json
+│   │   ├── loan-product-advisor-v6.1.00-request-file-requirements/
+│   │   │   ├── XSD_LPA_6.1.00_Dec 2025_Updated 012926/
+│   │   │   │   ├── lpa/
+│   │   │   │   │   ├── common/
+│   │   │   │   │   │   ├── DU_ExtensionV3_4_GENERIC_EXT.xsd
+│   │   │   │   │   │   ├── LPA_ExtensionV3_4.xsd
+│   │   │   │   │   │   ├── LPA_ExtensionV3_4_GRP.xsd
+│   │   │   │   │   │   ├── ULAD_ExtensionV3_4.xsd
+│   │   │   │   │   │   └── ULAD_ExtensionV3_4_GRP.xsd
+│   │   │   │   │   └── request/
+│   │   │   │   │       ├── GSE_Schema_WrapperV1_1.xsd
+│   │   │   │   │       └── LPALoanAssessmentServiceRequest_v1.0.0.xsd
+│   │   │   │   └── mismo/
+│   │   │   │       ├── MISMO_3.4.0_B324.xsd
+│   │   │   │       ├── xlinkMISMOB324.xsd
+│   │   │   │       └── xml.xsd
+│   │   │   └── LPA v6.1 XML Request File Data Requirements_January_2026.xlsx
+│   │   ├── lpa_tools/
+│   │   │   ├── templates/
+│   │   │   │   ├── csharp-project.txt
+│   │   │   │   ├── csharp.txt
+│   │   │   │   ├── dashboard.txt
+│   │   │   │   ├── integration-python.txt
+│   │   │   │   ├── java.txt
+│   │   │   │   ├── native-csharp.txt
+│   │   │   │   ├── native-java.txt
+│   │   │   │   ├── node.txt
+│   │   │   │   ├── pilot-test.txt
+│   │   │   │   ├── policy-csharp.txt
+│   │   │   │   ├── policy-java.txt
+│   │   │   │   ├── python.txt
+│   │   │   │   ├── xml-csharp.txt
+│   │   │   │   └── xml-java.txt
+│   │   │   ├── __init__.py
+│   │   │   ├── __main__.py
+│   │   │   ├── applicants.py
+│   │   │   ├── approval.py
+│   │   │   ├── assistance.py
+│   │   │   ├── binding_evidence.py
+│   │   │   ├── binding_generation.py
+│   │   │   ├── business_flow.py
+│   │   │   ├── calculations.py
+│   │   │   ├── calibration.py
+│   │   │   ├── capture_plan.py
+│   │   │   ├── catalog.py
+│   │   │   ├── change_control.py
+│   │   │   ├── cli.py
+│   │   │   ├── client.py
+│   │   │   ├── codegen.py
+│   │   │   ├── common.py
+│   │   │   ├── confidence.py
+│   │   │   ├── contract_tests.py
+│   │   │   ├── conversions.py
+│   │   │   ├── dashboard.py
+│   │   │   ├── dependency_graph.py
+│   │   │   ├── discovery.py
+│   │   │   ├── doctor.py
+│   │   │   ├── feedback.py
+│   │   │   ├── field_lineage.py
+│   │   │   ├── first_contact.py
+│   │   │   ├── fm_api.py
+│   │   │   ├── form_evidence.py
+│   │   │   ├── frameworks.py
+│   │   │   ├── gaps.py
+│   │   │   ├── handoff.py
+│   │   │   ├── input_pack.py
+│   │   │   ├── joins.py
+│   │   │   ├── lineage.py
+│   │   │   ├── local_model.py
+│   │   │   ├── managed_source.py
+│   │   │   ├── mapping.py
+│   │   │   ├── mapping_benchmark.py
+│   │   │   ├── mapping_context.py
+│   │   │   ├── meaning.py
+│   │   │   ├── mock_service.py
+│   │   │   ├── native.py
+│   │   │   ├── native_policy.py
+│   │   │   ├── native_xml.py
+│   │   │   ├── onboarding.py
+│   │   │   ├── orm_details.py
+│   │   │   ├── packaged_resources.py
+│   │   │   ├── protocol.py
+│   │   │   ├── provenance.py
+│   │   │   ├── reconciliation.py
+│   │   │   ├── regression.py
+│   │   │   ├── relationship_discovery.py
+│   │   │   ├── relationships.py
+│   │   │   ├── repository.py
+│   │   │   ├── requirements.py
+│   │   │   ├── requirements_checks.py
+│   │   │   ├── requirements_policy.py
+│   │   │   ├── responses.py
+│   │   │   ├── review_guidance.py
+│   │   │   ├── review_panel.py
+│   │   │   ├── runtime.py
+│   │   │   ├── sample_review.py
+│   │   │   ├── schema_audit.py
+│   │   │   ├── semantics.py
+│   │   │   ├── service_lineage.py
+│   │   │   ├── source_index.py
+│   │   │   ├── state.py
+│   │   │   ├── transactions.py
+│   │   │   ├── transform_discovery.py
+│   │   │   ├── trial.py
+│   │   │   ├── upgrade.py
+│   │   │   ├── vendors.py
+│   │   │   ├── workflow_discovery.py
+│   │   │   ├── workflows.py
+│   │   │   └── xml_tools.py
+│   │   ├── outputs/
+│   │   │   ├── onboarding-sample/
+│   │   │   │   └── session/
+│   │   │   │       └── review.xlsx
+│   │   │   ├── review03-sample/
+│   │   │   │   ├── review.xlsx
+│   │   │   │   └── workflow.diff
+│   │   │   ├── review04-v3/
+│   │   │   │   ├── draft.json
+│   │   │   │   ├── origins.json
+│   │   │   │   ├── review.xlsx
+│   │   │   │   └── workflow-evidence.json
+│   │   │   ├── review05-preview/
+│   │   │   │   ├── dotnet/
+│   │   │   │   │   └── session/
+│   │   │   │   │       ├── review.xlsx
+│   │   │   │   │       └── workflow.diff
+│   │   │   │   ├── java/
+│   │   │   │   │   └── session/
+│   │   │   │   │       ├── review.xlsx
+│   │   │   │   │       └── workflow.diff
+│   │   │   │   └── python/
+│   │   │   │       └── session/
+│   │   │   │           ├── review.xlsx
+│   │   │   │           └── workflow.diff
+│   │   │   ├── review06-preview/
+│   │   │   │   ├── dotnet/
+│   │   │   │   │   └── session/
+│   │   │   │   │       ├── review.xlsx
+│   │   │   │   │       └── workflow.diff
+│   │   │   │   ├── java/
+│   │   │   │   │   └── session/
+│   │   │   │   │       ├── review.xlsx
+│   │   │   │   │       └── workflow.diff
+│   │   │   │   └── python/
+│   │   │   │       └── session/
+│   │   │   │           ├── review.xlsx
+│   │   │   │           └── workflow.diff
+│   │   │   ├── review07-v5/
+│   │   │   │   └── session/
+│   │   │   │       ├── review.xlsx
+│   │   │   │       ├── sample-evidence.json
+│   │   │   │       ├── workflow-evidence.json
+│   │   │   │       └── workflow.diff
+│   │   │   ├── review08-dashboard/
+│   │   │   │   └── session/
+│   │   │   │       ├── dashboard.html
+│   │   │   │       ├── review.xlsx
+│   │   │   │       └── workflow.diff
+│   │   │   ├── review08-limited-preview/
+│   │   │   │   └── session/
+│   │   │   │       └── dashboard.html
+│   │   │   ├── review09-preview/
+│   │   │   │   ├── v6/
+│   │   │   │   │   ├── dashboard.html
+│   │   │   │   │   ├── review.xlsx
+│   │   │   │   │   └── service-candidates.json
+│   │   │   │   └── v7/
+│   │   │   │       ├── dashboard.html
+│   │   │   │       ├── review.xlsx
+│   │   │   │       └── service-candidates.json
+│   │   │   ├── review10-preview/
+│   │   │   │   └── session/
+│   │   │   │       ├── dashboard.html
+│   │   │   │       ├── review.xlsx
+│   │   │   │       └── workflow.diff
+│   │   │   ├── review11-preview/
+│   │   │   │   └── session/
+│   │   │   │       ├── dashboard.html
+│   │   │   │       ├── dependency-graph.json
+│   │   │   │       └── review.xlsx
+│   │   │   ├── review12-preview/
+│   │   │   │   └── session/
+│   │   │   │       ├── dashboard.html
+│   │   │   │       ├── dependency-graph.json
+│   │   │   │       ├── review.xlsx
+│   │   │   │       └── workflow.diff
+│   │   │   ├── review13-preview/
+│   │   │   │   └── session/
+│   │   │   │       └── dashboard.html
+│   │   │   ├── review14-preview/
+│   │   │   │   └── session/
+│   │   │   │       └── dashboard.html
+│   │   │   ├── benchmark-final.json
+│   │   │   ├── review02-source.log
+│   │   │   ├── review02-tests.log
+│   │   │   ├── review03-benchmark.json
+│   │   │   ├── review03-source.log
+│   │   │   ├── review03-tests.log
+│   │   │   ├── review04-benchmark.json
+│   │   │   ├── review04-legacy.json
+│   │   │   ├── review04-scale.json
+│   │   │   ├── review04-source.log
+│   │   │   ├── review04-suite.log
+│   │   │   ├── review05-benchmark-final.json
+│   │   │   ├── review05-generated-final.json
+│   │   │   ├── review05-legacy-final.json
+│   │   │   ├── review05-source.log
+│   │   │   ├── review05-tests.log
+│   │   │   ├── review06-benchmark.json
+│   │   │   ├── review06-binding.log
+│   │   │   ├── review06-enterprise.json
+│   │   │   ├── review06-generated.json
+│   │   │   ├── review06-legacy-final.json
+│   │   │   ├── review06-source.log
+│   │   │   ├── review06-tests.log
+│   │   │   ├── review07-benchmark.json
+│   │   │   ├── review07-enterprise.json
+│   │   │   ├── review07-generated.json
+│   │   │   ├── review07-legacy.json
+│   │   │   ├── review07-source.log
+│   │   │   ├── review07-tests.log
+│   │   │   ├── review07-v5.json
+│   │   │   ├── review08-benchmark.json
+│   │   │   ├── review08-enterprise.json
+│   │   │   ├── review08-full_v5.json
+│   │   │   ├── review08-generated_cases.json
+│   │   │   ├── review08-independent_cases.json
+│   │   │   ├── review08-onboard_cases.json
+│   │   │   ├── review08-source.log
+│   │   │   ├── review08-tests.log
+│   │   │   ├── review09-benchmark.json
+│   │   │   ├── review09-enterprise.json
+│   │   │   ├── review09-full_v5.json
+│   │   │   ├── review09-generated_cases.json
+│   │   │   ├── review09-independent_cases.json
+│   │   │   ├── review09-onboard_cases.json
+│   │   │   ├── review09-services.json
+│   │   │   ├── review09-source.log
+│   │   │   ├── review09-tests.log
+│   │   │   ├── review10-benchmark.json
+│   │   │   ├── review10-calibration.json
+│   │   │   ├── review10-enterprise.json
+│   │   │   ├── review10-full_v5.json
+│   │   │   ├── review10-generated_cases.json
+│   │   │   ├── review10-independent_cases.json
+│   │   │   ├── review10-onboard_cases.json
+│   │   │   ├── review10-services.json
+│   │   │   ├── review10-source.log
+│   │   │   ├── review10-tests.log
+│   │   │   ├── review11-mapping.json
+│   │   │   ├── review11-source.log
+│   │   │   ├── review11-tests.log
+│   │   │   ├── review12-guided.json
+│   │   │   ├── review12-mapping.json
+│   │   │   ├── review12-tests.log
+│   │   │   ├── review12-v8.json
+│   │   │   ├── review13-guided.json
+│   │   │   ├── review13-mapping.json
+│   │   │   ├── review13-tests.log
+│   │   │   ├── review13-v9.json
+│   │   │   ├── review14-schema.json
+│   │   │   ├── review14-tests.log
+│   │   │   ├── review15-schema.json
+│   │   │   ├── review15-source.log
+│   │   │   ├── review15-tests.log
+│   │   │   ├── review16-packaging.log
+│   │   │   ├── review16-schema.json
+│   │   │   └── review16-tests.log
+│   │   ├── schemas/
+│   │   │   └── response_v6.1/
+│   │   │       ├── lpa/
+│   │   │       │   ├── common/
+│   │   │       │   │   ├── LPA_ExtensionV3_4.xsd
+│   │   │       │   │   ├── LPA_ExtensionV3_4_GRP.xsd
+│   │   │       │   │   ├── ULAD_ExtensionV3_4.xsd
+│   │   │       │   │   └── ULAD_ExtensionV3_4_GRP.xsd
+│   │   │       │   └── response/
+│   │   │       │       ├── GSE_Schema_Wrapper_ResponseV1_1.xsd
+│   │   │       │       └── LPALoanAssessmentServiceResponse_v1.0.0.xsd
+│   │   │       ├── mismo/
+│   │   │       │   ├── MISMO_3.4.0_B324.xsd
+│   │   │       │   ├── xlinkMISMOB324.xsd
+│   │   │       │   └── xml.xsd
+│   │   │       ├── manifest.json
+│   │   │       └── reconstruction.json
+│   │   ├── scripts/
+│   │   │   ├── build_bundle.py
+│   │   │   ├── build_delivery.py
+│   │   │   ├── build_guide_synthetic_assessment.py
+│   │   │   ├── build_hybrid_request.py
+│   │   │   ├── check_release.py
+│   │   │   ├── create_complete_example.py
+│   │   │   ├── create_synthetic_example.py
+│   │   │   ├── extract_guide_table22_request.py
+│   │   │   └── verify_delivery.py
+│   │   ├── skills/
+│   │   │   └── lpa-integrate/
+│   │   │       ├── agents/
+│   │   │       │   └── openai.yaml
+│   │   │       ├── references/
+│   │   │       │   ├── application.md
+│   │   │       │   ├── progress-reporting.md
+│   │   │       │   ├── responses.md
+│   │   │       │   └── workflow.md
+│   │   │       └── SKILL.md
+│   │   ├── tests/
+│   │   │   ├── test_applicants.py
+│   │   │   ├── test_binding_evidence.py
+│   │   │   ├── test_cte_test.py
+│   │   │   ├── test_delivery.py
+│   │   │   ├── test_fm_api.py
+│   │   │   ├── test_gaps.py
+│   │   │   ├── test_generation.py
+│   │   │   ├── test_guide_synthetic_assessment.py
+│   │   │   ├── test_integration_runtime.py
+│   │   │   ├── test_managed.py
+│   │   │   ├── test_product.py
+│   │   │   ├── test_reconstruction.py
+│   │   │   ├── test_requirements.py
+│   │   │   ├── test_responses.py
+│   │   │   ├── test_review07.py
+│   │   │   ├── test_review08.py
+│   │   │   ├── test_review09.py
+│   │   │   ├── test_review10.py
+│   │   │   ├── test_review11.py
+│   │   │   ├── test_review12.py
+│   │   │   ├── test_review13.py
+│   │   │   ├── test_review14.py
+│   │   │   ├── test_review15.py
+│   │   │   ├── test_review16.py
+│   │   │   ├── test_review17.py
+│   │   │   ├── test_review_rows.py
+│   │   │   ├── test_schema_audit.py
+│   │   │   └── test_toolkit.py
+│   │   ├── workflow-review/
+│   │   │   ├── clients/
+│   │   │   │   ├── credit_union/
+│   │   │   │   │   └── intake.py
+│   │   │   │   ├── v1/
+│   │   │   │   │   ├── form.json
+│   │   │   │   │   └── workflow.py
+│   │   │   │   ├── v10/
+│   │   │   │   │   ├── dotnet/
+│   │   │   │   │   │   ├── Desk.csproj
+│   │   │   │   │   │   ├── LockedPrice.cs
+│   │   │   │   │   │   └── Program.cs
+│   │   │   │   │   ├── java/
+│   │   │   │   │   │   ├── LockedPrice.java
+│   │   │   │   │   │   └── Main.java
+│   │   │   │   │   ├── python/
+│   │   │   │   │   │   ├── main.py
+│   │   │   │   │   │   └── rates.py
+│   │   │   │   │   └── portfolio.sql
+│   │   │   │   ├── v11/
+│   │   │   │   │   └── branch.py
+│   │   │   │   ├── v12/
+│   │   │   │   │   └── Intake.java
+│   │   │   │   ├── v13/
+│   │   │   │   │   ├── Coop.cs
+│   │   │   │   │   └── Coop.csproj
+│   │   │   │   ├── v2/
+│   │   │   │   │   ├── form.json
+│   │   │   │   │   └── workflow.py
+│   │   │   │   ├── v3/
+│   │   │   │   │   ├── form.json
+│   │   │   │   │   └── workflow.mts
+│   │   │   │   ├── v4/
+│   │   │   │   │   ├── dotnet/
+│   │   │   │   │   │   ├── AssessmentService.cs
+│   │   │   │   │   │   ├── Contracts.cs
+│   │   │   │   │   │   ├── Intake.cs
+│   │   │   │   │   │   ├── Lending.csproj
+│   │   │   │   │   │   ├── Program.cs
+│   │   │   │   │   │   ├── Projection.cs
+│   │   │   │   │   │   └── Repository.cs
+│   │   │   │   │   ├── java/
+│   │   │   │   │   │   ├── AssessmentPort.java
+│   │   │   │   │   │   ├── AssessmentService.java
+│   │   │   │   │   │   ├── CaseRepository.java
+│   │   │   │   │   │   ├── Intake.java
+│   │   │   │   │   │   ├── Main.java
+│   │   │   │   │   │   ├── Packet.java
+│   │   │   │   │   │   └── Projection.java
+│   │   │   │   │   ├── python/
+│   │   │   │   │   │   ├── intake.py
+│   │   │   │   │   │   ├── main.py
+│   │   │   │   │   │   ├── records.py
+│   │   │   │   │   │   ├── services.py
+│   │   │   │   │   │   └── store.py
+│   │   │   │   │   └── schema.sql
+│   │   │   │   ├── v5/
+│   │   │   │   │   ├── income-report.sql
+│   │   │   │   │   ├── ledger.sql
+│   │   │   │   │   ├── offers.py
+│   │   │   │   │   ├── routes.py
+│   │   │   │   │   └── storage.py
+│   │   │   │   ├── v6/
+│   │   │   │   │   ├── contract.json
+│   │   │   │   │   ├── ledger.sql
+│   │   │   │   │   ├── Main.java
+│   │   │   │   │   ├── Payroll.java
+│   │   │   │   │   └── Underwriter.java
+│   │   │   │   ├── v7/
+│   │   │   │   │   ├── contract.json
+│   │   │   │   │   ├── Portfolio.cs
+│   │   │   │   │   ├── Portfolio.csproj
+│   │   │   │   │   ├── portfolio.sql
+│   │   │   │   │   └── Program.cs
+│   │   │   │   ├── v8/
+│   │   │   │   │   ├── controller.py
+│   │   │   │   │   ├── payroll.py
+│   │   │   │   │   ├── projection.py
+│   │   │   │   │   ├── registry.py
+│   │   │   │   │   ├── runner.py
+│   │   │   │   │   ├── schema.sql
+│   │   │   │   │   ├── services.json
+│   │   │   │   │   └── terminology.json
+│   │   │   │   └── v9/
+│   │   │   │       ├── controller.py
+│   │   │   │       ├── normalization.py
+│   │   │   │       ├── payroll.py
+│   │   │   │       ├── remuneration.py
+│   │   │   │       ├── services.json
+│   │   │   │       └── settlement.py
+│   │   │   ├── first_contact/
+│   │   │   │   ├── first_contact.py
+│   │   │   │   └── mixed.py
+│   │   │   ├── transfers/
+│   │   │   │   ├── review-01/
+│   │   │   │   │   ├── 01-client-lab.zip
+│   │   │   │   │   ├── 02-applicants.zip
+│   │   │   │   │   ├── 03-review.zip
+│   │   │   │   │   ├── 04-workflow.zip
+│   │   │   │   │   ├── 05-pilot.zip
+│   │   │   │   │   ├── 06-regression.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-03/
+│   │   │   │   │   ├── 13-current-onboarding.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-04/
+│   │   │   │   │   ├── 16-combined-runtime.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-05/
+│   │   │   │   │   ├── 20-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-06/
+│   │   │   │   │   ├── 23-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-07/
+│   │   │   │   │   ├── 26-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-08/
+│   │   │   │   │   ├── 29-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-09/
+│   │   │   │   │   ├── 32-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-10/
+│   │   │   │   │   ├── 35-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-11/
+│   │   │   │   │   ├── 38-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-12/
+│   │   │   │   │   ├── 41-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-13/
+│   │   │   │   │   ├── 44-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-14/
+│   │   │   │   │   ├── 47-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-15/
+│   │   │   │   │   ├── 50-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-01-to-16/
+│   │   │   │   │   ├── 53-runtime-since-01.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-02/
+│   │   │   │   │   ├── 07-onboarding.zip
+│   │   │   │   │   ├── 08-review-tests.zip
+│   │   │   │   │   ├── 09-review-guidance.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-03/
+│   │   │   │   │   ├── 10-workflow.zip
+│   │   │   │   │   ├── 11-workflow-tests.zip
+│   │   │   │   │   ├── 12-workflow-guidance.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-04/
+│   │   │   │   │   ├── 14-generated-bindings.zip
+│   │   │   │   │   ├── 15-generation-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-05/
+│   │   │   │   │   ├── 17-native-workflows.zip
+│   │   │   │   │   ├── 18-native-tests.zip
+│   │   │   │   │   ├── 19-enterprise-lab.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-06/
+│   │   │   │   │   ├── 21-binding-evidence.zip
+│   │   │   │   │   ├── 22-evidence-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-07/
+│   │   │   │   │   ├── 24-reviewed-changes.zip
+│   │   │   │   │   ├── 25-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-08/
+│   │   │   │   │   ├── 27-review-runtime.zip
+│   │   │   │   │   ├── 28-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-09/
+│   │   │   │   │   ├── 30-review-runtime.zip
+│   │   │   │   │   ├── 31-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-10/
+│   │   │   │   │   ├── 33-review-runtime.zip
+│   │   │   │   │   ├── 34-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-11/
+│   │   │   │   │   ├── 36-review-runtime.zip
+│   │   │   │   │   ├── 37-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-12/
+│   │   │   │   │   ├── 39-review-runtime.zip
+│   │   │   │   │   ├── 40-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   └── inventory.json
+│   │   │   │   ├── review-13/
+│   │   │   │   │   ├── 42-review-runtime.zip
+│   │   │   │   │   ├── 43-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   ├── inventory.json
+│   │   │   │   │   └── SHA256SUMS
+│   │   │   │   ├── review-14/
+│   │   │   │   │   ├── 45-review-runtime.zip
+│   │   │   │   │   ├── 46-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   ├── inventory.json
+│   │   │   │   │   └── SHA256SUMS
+│   │   │   │   ├── review-15/
+│   │   │   │   │   ├── 48-review-runtime.zip
+│   │   │   │   │   ├── 49-review-tests.zip
+│   │   │   │   │   ├── files.md
+│   │   │   │   │   ├── inventory.json
+│   │   │   │   │   └── SHA256SUMS
+│   │   │   │   └── review-16/
+│   │   │   │       ├── 51-review-runtime.zip
+│   │   │   │       ├── 52-review-tests.zip
+│   │   │   │       ├── files.md
+│   │   │   │       ├── inventory.json
+│   │   │   │       └── SHA256SUMS
+│   │   │   ├── ASSESSMENT.md
+│   │   │   ├── benchmark.py
+│   │   │   ├── calibration-cases.json
+│   │   │   ├── check_contract.py
+│   │   │   ├── check_mapping.py
+│   │   │   ├── credit_union_cases.py
+│   │   │   ├── enterprise-results.json
+│   │   │   ├── ENTERPRISE.md
+│   │   │   ├── enterprise_cases.py
+│   │   │   ├── evidence-results.json
+│   │   │   ├── form-options.json
+│   │   │   ├── form_columns_case.py
+│   │   │   ├── full_v5.py
+│   │   │   ├── generated-results.json
+│   │   │   ├── generated_cases.py
+│   │   │   ├── independent_cases.py
+│   │   │   ├── legacy-terms.json
+│   │   │   ├── mapping-cases.json
+│   │   │   ├── mapping-options.json
+│   │   │   ├── native_cases.py
+│   │   │   ├── native_first_contact.py
+│   │   │   ├── onboard_cases.py
+│   │   │   ├── onboarding-results.json
+│   │   │   ├── results.json
+│   │   │   ├── review07-results.json
+│   │   │   ├── review08-results.json
+│   │   │   ├── review09-results.json
+│   │   │   ├── review10-results.json
+│   │   │   ├── review11-results.json
+│   │   │   ├── review12-results.json
+│   │   │   ├── review13-results.json
+│   │   │   ├── review14-results.json
+│   │   │   ├── review15-results.json
+│   │   │   ├── review16-fields.md
+│   │   │   ├── review16-results.json
+│   │   │   ├── service_cases.py
+│   │   │   ├── signed_first_contact.py
+│   │   │   ├── test-run.log
+│   │   │   ├── track.py
+│   │   │   ├── trial_cases.py
+│   │   │   ├── v10_cases.py
+│   │   │   ├── v5-fixtures.json
+│   │   │   ├── v8_cases.py
+│   │   │   ├── v9_cases.py
+│   │   │   └── workflow-results.json
+│   │   ├── .gitignore
+│   │   ├── AGENT-START-HERE.md
+│   │   ├── AGENTS.md
+│   │   ├── CHANGES.md
+│   │   ├── CLIENT-SETUP.md
+│   │   ├── LOCAL_INPUTS.md
+│   │   ├── lpa-project.json
+│   │   ├── pyproject.toml
+│   │   ├── README.md
+│   │   └── REPOSITORY_MANIFEST.json
+│   ├── references/
+│   │   ├── legacy-evidence/
+│   │   │   ├── credit_reporting_reference.json
+│   │   │   ├── error_code_reference.json
+│   │   │   ├── response_fields_navigation.json
+│   │   │   └── technical_affiliates_lpa_lsa.csv
+│   │   ├── extract_feedback.py
+│   │   ├── loan-product-advisor-feedback-messages-customer-matrix.xlsx
+│   │   └── LPA Specification Bulletin v6.1.00_12-11-25.pdf
+│   └── RECONSTRUCTION.md
+├── Review17/
+│   ├── aliases.json
+│   ├── CHANGES.md
+│   ├── mixed.json
+│   ├── native.json
+│   ├── regression.json
+│   ├── RESULTS.md
+│   ├── signed.json
+│   └── tests.log
+├── Setup/
+│   ├── macos-arm64/
+│   │   ├── annotated_doc-0.0.7-py3-none-any.whl
+│   │   ├── annotated_types-0.8.0-py3-none-any.whl
+│   │   ├── anyio-4.16.0-py3-none-any.whl
+│   │   ├── cffi-2.1.1-cp312-cp312-macosx_11_0_arm64.whl
+│   │   ├── cryptography-50.0.2-cp311-abi3-macosx_11_0_arm64.whl
+│   │   ├── et_xmlfile-2.0.0-py3-none-any.whl
+│   │   ├── fastapi-0.168.1-py3-none-any.whl
+│   │   ├── idna-3.22-py3-none-any.whl
+│   │   ├── locked.txt
+│   │   ├── lxml-6.1.1-cp312-cp312-macosx_10_13_universal2.whl
+│   │   ├── openpyxl-3.1.5-py2.py3-none-any.whl
+│   │   ├── opentelemetry_api-1.46.2-py3-none-any.whl
+│   │   ├── packaging-26.4-py3-none-any.whl
+│   │   ├── pycparser-3.12-py3-none-any.whl
+│   │   ├── pydantic-2.14.4-py3-none-any.whl
+│   │   ├── pydantic_core-2.50.5-cp312-cp312-macosx_11_0_arm64.whl
+│   │   ├── setuptools-84.2.1-py3-none-any.whl
+│   │   ├── sqlalchemy-2.1.10-cp312-cp312-macosx_11_0_arm64.whl
+│   │   ├── starlette-1.10.0-py3-none-any.whl
+│   │   ├── tree_sitter-0.25.2-cp312-cp312-macosx_11_0_arm64.whl
+│   │   ├── tree_sitter_c_sharp-0.23.5-cp310-abi3-macosx_11_0_arm64.whl
+│   │   ├── tree_sitter_java-0.23.5-cp39-abi3-macosx_11_0_arm64.whl
+│   │   ├── typing_extensions-4.16.0-py3-none-any.whl
+│   │   ├── typing_inspection-0.4.5-py3-none-any.whl
+│   │   └── wheel-0.48.0-py3-none-any.whl
+│   ├── windows-x64/
+│   │   ├── annotated_doc-0.0.7-py3-none-any.whl
+│   │   ├── annotated_types-0.8.0-py3-none-any.whl
+│   │   ├── anyio-4.16.0-py3-none-any.whl
+│   │   ├── cffi-2.1.1-cp312-cp312-win_amd64.whl
+│   │   ├── cryptography-50.0.2-cp311-abi3-win_amd64.whl
+│   │   ├── et_xmlfile-2.0.0-py3-none-any.whl
+│   │   ├── fastapi-0.168.1-py3-none-any.whl
+│   │   ├── idna-3.22-py3-none-any.whl
+│   │   ├── locked.txt
+│   │   ├── lxml-6.1.1-cp312-cp312-win_amd64.whl
+│   │   ├── openpyxl-3.1.5-py2.py3-none-any.whl
+│   │   ├── opentelemetry_api-1.46.2-py3-none-any.whl
+│   │   ├── packaging-26.4-py3-none-any.whl
+│   │   ├── pycparser-3.12-py3-none-any.whl
+│   │   ├── pydantic-2.14.4-py3-none-any.whl
+│   │   ├── pydantic_core-2.50.5-cp312-cp312-win_amd64.whl
+│   │   ├── setuptools-84.2.1-py3-none-any.whl
+│   │   ├── sqlalchemy-2.1.10-cp312-cp312-win_amd64.whl
+│   │   ├── starlette-1.10.0-py3-none-any.whl
+│   │   ├── tree_sitter-0.25.2-cp312-cp312-win_amd64.whl
+│   │   ├── tree_sitter_c_sharp-0.23.5-cp310-abi3-win_amd64.whl
+│   │   ├── tree_sitter_java-0.23.5-cp39-abi3-win_amd64.whl
+│   │   ├── typing_extensions-4.16.0-py3-none-any.whl
+│   │   ├── typing_inspection-0.4.5-py3-none-any.whl
+│   │   └── wheel-0.48.0-py3-none-any.whl
+│   ├── lab.txt
+│   └── requirements.txt
+├── Verification/
+│   ├── audit.json
+│   ├── doctor.json
+│   ├── mapping.json
+│   ├── README.md
+│   ├── release-tests.log
+│   └── v8.json
+├── DEMO.html
+├── lpa-specification-bulletin-v6.1.00_12-11-25.pdf
+├── numbered_urla_borrower_information_source_template.pdf
+├── numbered_urla_lender_information_source_template.pdf
+├── numbered_urla_unmarried_addendum_source_template.pdf
+├── Run.py
+├── SHA256SUMS
+├── START-HERE.md
+└── ulad-data-relationships.pdf

@@ -1,0 +1,82 @@
+    sealed record Contract(string Pattern,int Width,bool Date,bool Forbidden,HashSet<string> Codes);
+    static readonly Dictionary<string,Contract> Contracts=new();
+    static void contract(string key,string pattern,int width,bool date,bool forbidden,string[] codes) =>
+        Contracts.Add(key,new Contract(pattern,width,date,forbidden,new HashSet<string>(codes)));
+    static void RegisterContracts() {
+        $contracts
+    }
+    static void limit(JsonElement rows,int max) => Check(rows.GetArrayLength()<=max);
+    static void Policy(JsonElement data,List<Field> output) {
+        $limits
+        foreach (var person in $people.EnumerateArray()) limit(Get(person,$incomes),$max_income);
+        foreach (var f in output) {
+            var c=Contracts[f.Key];
+            string s=f.Value.Trim();
+            Check(!c.Forbidden && s.Length>0);
+            if (c.Width>0) {
+                int n=0;
+                foreach (var rune in f.Value.EnumerateRunes()) n++;
+                Check(n<=c.Width);
+            }
+            Check(c.Codes.Count==0 || c.Codes.Contains(s));
+            Check(c.Pattern=="" || Regex.IsMatch(s,@"\A(?:"+c.Pattern+@")\z"));
+            if (c.Date) Check(DateOnly.TryParseExact(s,"yyyy-MM-dd",System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None,out _));
+        }
+    }
+
+    public sealed record Prepared(byte[] Xml,string Digest,bool Replay);
+    static string Hash(byte[] data) => Convert.ToHexString(SHA256.HashData(data)).ToLowerInvariant();
+    static string Hash(string s) => Hash(Encoding.UTF8.GetBytes(s));
+    public static Prepared Prepare(JsonElement data,string review,string directory,bool resubmit) =>
+        Transaction(data,review,directory,resubmit,null,null,null);
+    public static void Complete(JsonElement data,string review,string directory,bool resubmit,
+                                string digest,string? loan,string? caseId) {
+        Check(digest!=null && (loan!=null || caseId!=null));
+        Transaction(data,review,directory,resubmit,digest,loan,caseId);
+    }
+    static Prepared Transaction(JsonElement data,string review,string directory,bool resubmit,
+                                string? receipt,string? loan,string? caseId) {
+        Check(Directory.Exists(directory) && new DirectoryInfo(directory).LinkTarget==null);
+        string stem=Hash(Id($application)),op="op."+Hash(Id($operation));
+        string file=Path.Combine(directory,stem+".state"),guard=Path.Combine(directory,stem+".lock");
+        Check(new FileInfo(guard).LinkTarget==null);
+        using var locked=new FileStream(guard,FileMode.OpenOrCreate,FileAccess.Write,FileShare.None);
+        Check(new FileInfo(file).LinkTarget==null);
+        var state=new Dictionary<string,string>();
+        if (File.Exists(file)) {
+            state=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllBytes(file)) ?? throw new InvalidDataException();
+            Check(state["approval"]==$approval);
+        }
+        Check(resubmit==state.ContainsKey("completed"));
+        state.TryGetValue("pending",out var pending);
+        Check(pending==null || pending==op);
+        state.TryGetValue("loan",out var oldLoan);
+        state.TryGetValue("case",out var oldCase);
+        byte[] xml=BuildXml(data,review,oldLoan,oldCase);
+        string fingerprint=Hash(xml);
+        if (state.TryGetValue(op,out var previous)) {
+            Check(op==pending && previous==fingerprint);
+            if (receipt==null) return new Prepared(xml,fingerprint,true);
+        }
+        if (receipt==null) {
+            state["approval"]=$approval;
+            state["pending"]=op;
+            state[op]=fingerprint;
+        } else {
+            Check(op==pending && fingerprint==receipt);
+            if (loan!=null) { Check(loan.Length>0 && loan.Trim()==loan); state["loan"]=loan; }
+            if (caseId!=null) { Check(caseId.Length>0 && caseId.Trim()==caseId); state["case"]=caseId; }
+            state.Remove("pending");
+            state["completed"]=op;
+        }
+        string next=Path.Combine(directory,Path.GetRandomFileName());
+        try {
+            using (var stream=new FileStream(next,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+                JsonSerializer.Serialize(stream,state);
+                stream.Flush(true);
+            }
+            File.Move(next,file,true);
+        } finally { File.Delete(next); }
+        return new Prepared(xml,fingerprint,false);
+    }

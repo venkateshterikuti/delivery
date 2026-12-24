@@ -1,0 +1,103 @@
+    // Returns unvalidated request XML. Never sends or accepts a loan.
+    sealed record Spec(XName Tag,string Repeat,string Source,bool Omit) {
+        public readonly List<Spec> Children=new();
+        public readonly List<(XName Tag,string Source)> Attrs=new();
+    }
+    static Spec child(Spec? parent,string uri,string prefix,string name,string repeat,string source,bool omit) {
+        var spec=new Spec(XName.Get(name,uri),repeat,source,omit);
+        parent?.Children.Add(spec);
+        return spec;
+    }
+    static void attribute(Spec parent,string uri,string prefix,string name,string source) =>
+        parent.Attrs.Add((XName.Get(name,uri),source));
+    static Spec Layout() {
+        var root = child(null,$envelope,"","",false);
+        $steps
+        return root;
+    }
+    static string Resolve(string path,string scope) => path.StartsWith('@') ? scope+path.Substring(1) : path;
+    public static byte[] BuildXml(JsonElement data,string review,string? storedLoan=null,string? storedCase=null) {
+        var fields=Project(data,review);
+        var values=new Dictionary<string,string>();
+        foreach (var f in fields) values.Add(f.Path,f.Value);
+        var counts=new Dictionary<string,int>();
+        var roles=new Dictionary<string,string>();
+        string Row(string collection) => collection+"/"+counts[collection]++;
+        string Mark(string collection,string prefix) {
+            string path=Row(collection);
+            values.Add(path+"/__link/sequence",counts[collection].ToString(System.Globalization.CultureInfo.InvariantCulture));
+            values.Add(path+"/__link/label",prefix+"_"+counts[collection]);
+            return path;
+        }
+        void Link(string arc,string from,string to) {
+            string path=Row("$$/__relationships");
+            values.Add(path+"/sequence",counts["$$/__relationships"].ToString(System.Globalization.CultureInfo.InvariantCulture));
+            values.Add(path+"/arcrole",arc);
+            values.Add(path+"/from",values[from+"/__link/label"]);
+            values.Add(path+"/to",values[to+"/__link/label"]);
+        }
+        void group(string collection,string keys,string kind,string arc,bool reverse) {
+            counts.Add(collection,0);
+            foreach (var item in Get(data,collection).EnumerateArray()) {
+                string path=Mark(collection,kind);
+                foreach (var key in Get(item,keys).EnumerateArray()) {
+                    string owner=roles[Id(key)];
+                    Link(arc,reverse?owner:path,reverse?path:owner);
+                }
+            }
+        }
+        counts.Add("$$/__relationships",0);
+        string people=$borrowers;
+        counts.Add(people,0);
+        foreach (var person in Get(data,people).EnumerateArray()) {
+            string path=Mark(people,"BORROWER");
+            roles.Add(Id(Get(person,$borrower_id)),path);
+            string jobs=Resolve($employers,path), pay=Resolve($incomes,path);
+            var firms=new Dictionary<string,string>();
+            counts.Add(jobs,0);
+            counts.Add(pay,0);
+            foreach (var job in Get(person,$employers).EnumerateArray())
+                firms.Add(Id(Get(job,$employer_id)),Mark(jobs,"EMPLOYER_"+counts[people]));
+            foreach (var income in Get(person,$incomes).EnumerateArray()) {
+                string item=Mark(pay,"INCOME_"+counts[people]);
+                if (Get(income,$employment_indicator).GetBoolean())
+                    Link($income_arc,item,firms[Id(Get(income,$income_employer_id))]);
+            }
+        }
+        $groups
+        Check(counts["$$/__relationships"]<=$max_links);
+        void Stored(string path,string? value) {
+            counts.Add(path,0);
+            if (value==null) return;
+            Check(value.Length>0 && value.Trim()==value);
+            values.Add(Row(path)+"/value",value);
+        }
+        Stored("$$/__lpa/lpa",storedLoan);
+        Stored("$$/__lpa/aus",storedCase);
+        void Emit(Spec spec,XContainer parent,string scope) {
+            string collection=Resolve(spec.Repeat,scope);
+            int size=collection=="" ? 1 : counts[collection];
+            for (int i=0;i<size;i++) {
+                string path=collection=="" ? scope : collection+"/"+i;
+                var el=new XElement(spec.Tag);
+                if (spec.Source!="") {
+                    if (!values.TryGetValue(Resolve(spec.Source,path),out var text)) continue;
+                    el.Value=text;
+                }
+                foreach (var attr in spec.Attrs)
+                    if (values.TryGetValue(Resolve(attr.Source,path),out var text)) el.SetAttributeValue(attr.Tag,text);
+                foreach (var part in spec.Children) Emit(part,el,path);
+                if (!spec.Omit || el.HasElements) parent.Add(el);
+            }
+        }
+        var doc=new XDocument();
+        Emit(Layout(),doc,"$$");
+        void namespacePair(string prefix,string uri) =>
+            doc.Root!.SetAttributeValue(prefix=="" ? XName.Get("xmlns") : XNamespace.Xmlns+prefix,uri);
+        $namespaces
+        using var bytes=new MemoryStream();
+        using (var writer=System.Xml.XmlWriter.Create(bytes,new System.Xml.XmlWriterSettings {
+            Encoding=new UTF8Encoding(false), NewLineHandling=System.Xml.NewLineHandling.Entitize
+        })) doc.Save(writer);
+        return bytes.ToArray();
+    }
