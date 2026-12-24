@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lpa-integration-tools"
+version = "0.4.1rc1"
+description = "Offline, source-traceable LPA integration and upgrade tools"
+requires-python = ">=3.11"
+dependencies = ["lxml>=5,<7", "openpyxl>=3.1.3,<4"]
+
+[project.optional-dependencies]
+signing = ["cryptography>=43"]
+managed = ["tree-sitter>=0.25,<0.26", "tree-sitter-java>=0.23,<0.24", "tree-sitter-c-sharp>=0.23,<0.24"]
+
+[project.scripts]
+lpa = "integration_tools.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["integration_tools*"]
+
+[tool.setuptools.package-data]
+integration_tools = ["templates/*.txt"]

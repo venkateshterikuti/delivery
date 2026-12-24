@@ -1,0 +1,62 @@
+"""Local deployment host for a service account on an authorized target system."""
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import sys
+
+sys.dont_write_bytecode=True
+MANIFEST='11623107ed1c8a8f3fcb9c325fd5e569f7311992180235f2839ed82dc74a6131'
+
+
+def main():
+    # Provision trusted paths separately. Request JSON cannot select code or a destination.
+    root=Path(os.environ['LPA_CLIENT_ROOT']).resolve(strict=True)
+    if hashlib.sha256((root/'SHA256SUMS').read_bytes()).hexdigest()!=MANIFEST:
+        raise ValueError('Unexpected client release')
+    sys.path.insert(0,str(root/'03-Installation'))
+    from release_files import verified
+    if verified(root)[0]!=MANIFEST:
+        raise ValueError('Release mismatch')
+    sys.path[:0]=[str(Path(__file__).resolve().parent),str(root/'01-Application')]
+    from lpa_gateway import approval_request, Gateway, parse_json
+    policy=Path(os.environ['LPA_DEPLOYMENT_DIR']).resolve(strict=True)
+    if policy.is_relative_to(root):
+        raise ValueError('Keep configuration external')
+    document=policy/'authorization.json'
+    if sys.argv[1:]==['prepare']:
+        payload=approval_request(policy/'deployment.json')
+        with document.open('xb') as out:
+            out.write(payload)
+        return {'status':'approval_required','sha256':hashlib.sha256(payload).hexdigest()}
+    if sys.argv[1:] not in (['check'],['dispatch'],['stream']):
+        raise ValueError('Select an explicit operation')
+    gateway=Gateway(document,os.environ['LPA_RELEASE_PUBLIC_KEY'])
+    if sys.argv[1]=='check':
+        gateway._client()
+        return {'status':'local_evidence_verified','connectivity_checked':False}
+    if sys.argv[1]=='stream':
+        # A single trusted parent sends one framed operation at a time.
+        # Reuse the instance only. Gateway rechecks authorization on every frame.
+        for line in sys.stdin.buffer:
+            if not line.endswith(b'\n'):
+                raise ValueError('Incomplete frame')
+            raw=base64.b64decode(line.rstrip(b'\r\n'),validate=True)
+            result=gateway.dispatch(parse_json(raw.decode('utf-8')))
+            print(json.dumps(result,allow_nan=False,ensure_ascii=True),flush=True)
+        return None
+    message=parse_json(sys.stdin.buffer.read().decode('utf-8'))
+    return gateway.dispatch(message)
+
+
+if __name__=='__main__':
+    try:
+        result=main()
+        if result is not None:
+            print(json.dumps(result,allow_nan=False,ensure_ascii=True))
+    except Exception:
+        if sys.argv[1:] == ['stream']:
+            sys.exit(2)
+        print('{"status":"blocked_or_unknown","automatic_retry":false}')
+        sys.exit(2)

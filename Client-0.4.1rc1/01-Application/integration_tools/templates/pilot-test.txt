@@ -1,0 +1,38 @@
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+from app import assess, save_draft
+from integration import LoanIntegration
+from integration_tools.client import PollPolicy
+from integration_tools.mock_service import MockFMService, MockHeaderProvider, MockIdentityProvider, VirtualClock
+from integration_tools.runtime import Toolkit
+
+class ApplicationIntegrationTests(unittest.TestCase):
+    def test_application_submission_polling_resubmission_and_existing_behavior(self):
+        config=os.environ['LPA_TOOLKIT_CONFIG']
+        toolkit=Toolkit(config)
+        application=json.loads(Path('application.json').read_text())
+        clock=VirtualClock(); identity=MockIdentityProvider(ttl=20)
+        service=MockFMService(toolkit,identity,clock)
+        policy=PollPolicy('seconds','Explicit simulation unit; not a verified service default')
+        with tempfile.TemporaryDirectory() as tmp, patch('socket.socket.connect',side_effect=AssertionError('Network prohibited')):
+            adapter=LoanIntegration(config,Path(tmp)/'state.db',service,MockHeaderProvider(identity),clock,policy)
+            self.assertEqual(save_draft(application)['status'],'draft')
+            report=assess(application,adapter)
+            self.assertEqual(report['status'],'pending')
+            self.assertEqual(len(service.calls),1)
+            self.assertEqual(assess(application,adapter)['status'],'pending')
+            self.assertEqual(len(service.calls),1)
+            while report['status']=='pending':
+                clock.advance(report['transactions'][-1]['next_poll_at']-clock.now())
+                report=adapter.poll(application['application_id'])
+            self.assertEqual(report['status'],'completed')
+            self.assertFalse(report['submission_ready'])
+            application['submission_id']='submission-two';application['resubmission']=True
+            self.assertEqual(assess(application,adapter)['status'],'pending')
+            self.assertEqual(len(service.loans),1)
+            self.assertEqual(identity.issued,2)
+            self.assertEqual([r['at'] for r in service.calls[:3]],[0,15,45])

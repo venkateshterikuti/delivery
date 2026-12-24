@@ -1,0 +1,401 @@
+"""External deployment adapter. No network operations at import or during review."""
+from hashlib import sha256
+import http.client
+import json
+import math
+import os
+from pathlib import Path
+import re
+import ssl
+import sys
+import threading
+import time
+from urllib.parse import urlencode, unquote, urlsplit
+
+from integration_tools.approval import require_approval
+from integration_tools.change_control import reviewer_policy, verify_signature
+from integration_tools.client import AssessmentClient, PollPolicy
+from integration_tools.common import LPAError, digest, file_hash, parse_json, read_json
+from integration_tools.doctor import check_setup
+from integration_tools.fm_api import PARTY_ROLE_TYPES
+from integration_tools.mapping import resolve
+from integration_tools.protocol import ASSESSMENTS, RESULTS, Response, TransportFailure
+from integration_tools.regression import compare
+from integration_tools.runtime import Toolkit
+from integration_tools.state import StateStore
+from integration_tools.trial import build_key
+from integration_tools.xml_tools import secure_parse, NS
+
+_FIELDS = set("""purpose enabled environment client_id api_origin auth_mode token_endpoint
+authentication_basis header_policy authorization_basis organizations sponsorship allowed_services interval_unit
+polling_basis max_retrievals max_elapsed_seconds request_timeout_seconds token_timeout_seconds
+token_skew_seconds max_response_bytes valid_until_epoch project repository review_dir state_file""".split())
+
+
+def _check(ok, message='Invalid deployment setting'):
+    if not ok:
+        raise LPAError(message)
+
+
+def _text(value):
+    return isinstance(value, str) and bool(value.strip()) and value == value.strip() and value.isprintable()
+
+
+def _number(value):
+    return type(value) in (float, int) and math.isfinite(value)
+
+
+def _url(value, token=False):
+    _check(_text(value) and value.isascii() and not re.search(r'[\s\\@?#%]', value))
+    u = urlsplit(value)
+    _check(u.scheme == 'https' and u.hostname and u.netloc and not u.netloc.endswith(':'))
+    _check(len(u.hostname) <= 253 and '.' in u.hostname and all(
+        re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', part)
+        for part in u.hostname.split('.')))
+    _check(u.port is None or 1 <= u.port <= 65535)
+    if token:
+        _check(u.path.startswith('/') and all(re.fullmatch(r'[\w.~-]+', p) and p not in ('.','..')
+                                             for p in u.path[1:].split('/')))
+    else:
+        _check(u.path in ('', '/'))
+    return u
+
+
+def _operation_headers(c, operation):
+    """Only allow reviewed media and routing choices. No caller-supplied headers."""
+    h=c['header_policy'][operation]
+    if operation=='token' and c['auth_mode']=='institution_bearer':
+        _check(h is None, 'Set token policy to null for an external provider')
+        return {}
+    _check(isinstance(h,dict) and set(h)=={'routing','target_server','accept','content_type'})
+    result={}
+    if h['routing']=='send':
+        value=h['target_server']
+        _check(_text(value) and value.isascii() and ' ' not in value)
+        result['X-targetserver']=value
+    else:
+        _check(h['routing']=='omit' and h['target_server'] is None)
+    formats=('application/json',) if operation=='token' else ('application/xml','text/xml')
+    if h['accept']!='omit':
+        _check(h['accept'] in formats)
+        result['Accept']=h['accept']
+    if operation=='result':
+        _check(h['content_type']=='omit','GET has no request body')
+    else:
+        allowed=('application/x-www-form-urlencoded',) if operation=='token' else formats
+        _check(h['content_type'] in allowed)
+        result['Content-Type']=h['content_type']
+    return result
+
+
+def _organizations(c):
+    parties=c['organizations']
+    _check(isinstance(parties,list) and parties and _text(c['authorization_basis']))
+    pairs=set()
+    for party in parties:
+        _check(isinstance(party,dict) and set(party)=={'role','identifier'})
+        role,identifier=party['role'],party['identifier']
+        _check(role in PARTY_ROLE_TYPES and _text(identifier))
+        _check((role,identifier) not in pairs,'Duplicate authorized organization')
+        pairs.add((role,identifier))
+    roles={role for role,_ in pairs}
+    _check(c['sponsorship'] in ('direct','sponsored'))
+    if c['sponsorship']=='sponsored':
+        _check('LoanSeller' in roles and roles.intersection({'MortgageBroker','CorrespondentLender'}),
+               'A sponsored profile needs a seller and an originator')
+    services=c['allowed_services']
+    _check(isinstance(services,list) and services and all(_text(x) for x in services))
+    _check(len(services)==len(set(services)) and set(services)<={
+        'AutomatedUnderwritingSystem','Credit','Verification','DocumentPreparation'})
+    _check(set(services)!={'Credit'},'Credit-only assessment is unsupported')
+    return pairs
+
+
+def _identity(c):
+    return digest({name:c[name] for name in (
+        'client_id','environment','api_origin','auth_mode','token_endpoint','header_policy',
+        'organizations','sponsorship','allowed_services')})
+
+
+def _settings(cfg):
+    _check(isinstance(cfg,dict) and set(cfg)==_FIELDS and cfg['purpose']=='lpa-deployment-v2')
+    _check(cfg['enabled'] is True,'Deployment disabled')
+    _check(cfg['environment'] in ('cte','production'))
+    for k in ('client_id','authentication_basis','polling_basis'):
+        _check(_text(cfg[k]),'Missing reviewed deployment evidence or identity')
+    hp=cfg['header_policy']
+    _check(isinstance(hp,dict) and set(hp)=={'environment','basis','token','submit','result'})
+    _check(hp['environment']==cfg['environment'] and _text(hp['basis']),'Unconfirmed environment headers')
+    for operation in ('token','submit','result'):
+        _operation_headers(cfg,operation)
+    _organizations(cfg)
+    _url(cfg['api_origin'])
+    _check(cfg['auth_mode'] in ('institution_bearer','cte_password'))
+    if cfg['auth_mode']=='cte_password':
+        _check(cfg['environment']=='cte', 'Recorded password flow is limited to CTE')
+        _url(cfg['token_endpoint'], True)
+    else:
+        _check(cfg['token_endpoint'] is None, 'Institution supplies the access token')
+    for k in ('max_retrievals','max_response_bytes'):
+        _check(type(cfg[k]) is int and 0 < cfg[k] < sys.maxsize)
+    for k in ('max_elapsed_seconds','request_timeout_seconds','token_timeout_seconds','valid_until_epoch'):
+        _check(_number(cfg[k]) and cfg[k]>0)
+    _check(_number(cfg['token_skew_seconds']) and cfg['token_skew_seconds']>=0)
+    _check(time.time() < cfg['valid_until_epoch'], 'Deployment authorization expired')
+    for k in ('project','review_dir','repository','state_file'):
+        _check(_text(cfg[k]) and Path(cfg[k]).is_absolute() and not cfg[k].startswith(('//','\\\\')))
+    state=Path(cfg['state_file'])
+    _check(state.parent.is_dir() and not state.is_symlink() and all(
+        not state.resolve().is_relative_to(Path(cfg[k]).resolve()) for k in ('repository','review_dir')))
+    return PollPolicy(cfg['interval_unit'],cfg['polling_basis'],cfg['max_retrievals'],cfg['max_elapsed_seconds'])
+
+
+def _send(endpoint, method, path, headers, body, timeout, limit):
+    """Single exchange. No redirects, body logging, proxy discovery or implicit POST replay."""
+    context=ssl.create_default_context()
+    context.minimum_version=ssl.TLSVersion.TLSv1_3
+    conn=http.client.HTTPSConnection(endpoint.hostname, endpoint.port, timeout=timeout, context=context)
+    try:
+        conn.request(method,path,body=body,headers=headers)
+        with conn.getresponse() as response:
+            expected=response.length
+            if expected is not None and expected>limit:
+                raise TransportFailure()
+            data=response.read(limit+1)
+            if len(data)>limit or (expected is not None and len(data)!=expected):
+                raise TransportFailure()
+            return Response(response.status,data)
+    except Exception:
+        raise TransportFailure('Exchange outcome unknown') from None
+    finally:
+        conn.close()
+
+
+class _Tokens:
+    """One deployment per instance. The callback returns a token and absolute expiry."""
+    def __init__(self,cfg,access):
+        self.cfg,self.access=cfg,access
+        self.token,self.refresh,self.expiry=None,None,0
+        self.lock=threading.Lock()
+
+    def _acquire(self,now):
+        c=self.cfg
+        if c['auth_mode']=='institution_bearer':
+            return self.access(),None
+        fields={'grant_type':'refresh_token' if self.refresh else 'password',
+                'client_id':os.environ['LPA_CLIENT_ID'],'client_secret':os.environ['LPA_CLIENT_SECRET']}
+        if self.refresh:
+            fields['refresh_token']=self.refresh
+        else:
+            fields.update(username=os.environ['LPA_USERNAME'],password=os.environ['LPA_PASSWORD'])
+        _check(all(isinstance(v,str) and v.strip() for v in fields.values()))
+        endpoint=_url(c['token_endpoint'],True)
+        res=_send(endpoint,'POST',endpoint.path,
+                  _operation_headers(c,'token'),
+                  urlencode(fields).encode('ascii'),c['token_timeout_seconds'],c['max_response_bytes'])
+        _check(res.status==200,'Token exchange declined')
+        obj=parse_json(res.body.decode('utf-8'))
+        _check(isinstance(obj,dict))
+        kind=obj.get('token_type')
+        _check(_text(kind) and kind.lower() in ('bearer','bearertoken'),'Unsupported token type')
+        ttl=obj['expires_in']
+        _check(type(ttl) in (int,float,str) and math.isfinite(float(ttl)) and float(ttl)>0)
+        refresh=obj.get('refresh_token',self.refresh)
+        _check(refresh is None or _text(refresh))
+        return (obj['access_token'],now+float(ttl)),refresh
+
+    def headers(self,now):
+        with self.lock:
+            c=self.cfg
+            now=max(now,time.time())
+            _check(now<c['valid_until_epoch'])
+            if self.token is None or now+c['token_skew_seconds']>=self.expiry:
+                try:
+                    (token,expiry),refresh=self._acquire(now)
+                    _check(_number(expiry) and expiry>time.time()+c['token_skew_seconds'])
+                    _check(_text(token) and token.isascii() and not re.search(r'\s',token))
+                except Exception:
+                    raise LPAError('Usable credentials unavailable') from None
+                self.token,self.expiry,self.refresh=token,expiry,refresh
+            return {'Authorization':'Bearer '+self.token}
+
+
+class _Transport:
+    def __init__(self,cfg):
+        self.cfg=cfg
+        self.endpoint=_url(cfg['api_origin'])
+
+    def exchange(self,req):
+        c=self.cfg
+        _check(time.time()<c['valid_until_epoch'])
+        _check(set(req.headers)=={'Authorization'} and
+               re.fullmatch(r'Bearer [!-~]+',req.headers['Authorization']))
+        if req.method=='POST' and req.path==ASSESSMENTS and req.body:
+            operation='submit'
+        elif req.method=='GET' and req.path.startswith(RESULTS) and not req.body:
+            operation='result'
+            segment=req.path[len(RESULTS):]
+            value=unquote(segment,errors='strict')
+            _check(re.fullmatch(r'(?:[A-Za-z0-9._~-]|%[0-9A-Fa-f]{2})+',segment)
+                   and _text(value) and value not in ('.','..') and not re.search(r'[/\\%?#]',value))
+        else:
+            raise TransportFailure('Unsupported operation')
+        headers={**req.headers,**_operation_headers(c,operation)}
+        return _send(self.endpoint,req.method,req.path,headers,req.body or None,
+                     c['request_timeout_seconds'],c['max_response_bytes'])
+
+
+class _Clock:
+    def now(self):
+        return time.time()
+
+
+class _CheckedToolkit:
+    """Check the rendered identity before asking for credentials."""
+    def __init__(self,tool,cfg):
+        self.tool,self.cfg=tool,cfg
+        self.catalog,self.analyze=tool.catalog,tool.analyze
+        self.identity=digest([tool.identity,_identity(cfg)])
+
+    def build(self,data,profile,context=None):
+        xml,report=self.tool.build(data,profile,context)
+        if xml is not None:
+            self._check_request(secure_parse(xml))
+        return xml,report
+
+    def _check_request(self,root):
+        def nodes(node,path):
+            return node.xpath(path,namespaces=NS)
+        def one(node,path):
+            values=nodes(node,path)
+            _check(len(values)==1,'Missing or ambiguous organization or service')
+            return values[0]
+        scope=one(root,'mismo:MESSAGE/mismo:DEAL_SETS')
+        expected=_organizations(self.cfg)
+        actual=set()
+        for party in nodes(scope,'mismo:PARTIES/mismo:PARTY'):
+            role=one(party,'mismo:ROLES/mismo:ROLE')
+            kind=one(role,'mismo:ROLE_DETAIL/mismo:PartyRoleType/text()')
+            identifier=one(role,'mismo:PARTY_ROLE_IDENTIFIERS/mismo:PARTY_ROLE_IDENTIFIER/mismo:PartyRoleIdentifier/text()')
+            pair=(kind,identifier)
+            _check(pair in expected and pair not in actual,'Unexpected or duplicate organization')
+            actual.add(pair)
+        _check(actual==expected,'Missing authorized organization')
+        deal=one(scope,'mismo:DEAL_SET/mismo:DEALS/mismo:DEAL')
+        services=nodes(deal,'mismo:SERVICES/mismo:SERVICE')
+        requested={one(s,'mismo:EXTENSION/mismo:OTHER/lpa:SERVICE_EXTENSION/lpa:SERVICE_DETAIL/lpa:ServiceType/text()')
+                   for s in services}
+        _check(requested and requested!={'Credit'} and requested<=set(self.cfg['allowed_services']),
+               'Service outside authorized scope')
+
+
+def _review(cfg):
+    project=Path(cfg['project'])
+    session=Path(cfg['review_dir'])
+    _check(check_setup(project)['offline_inputs_verified'],'Specification verification failed')
+    tool=Toolkit(project)
+    keys=reviewer_policy(tool.config)
+    verifier=build_key(tool.config)
+    _check(verifier and keys, 'Enterprise review and independent build required')
+    profile=read_json(session/'approved.json')
+    require_approval(profile,client=True)
+    _check(profile['client_id']==cfg['client_id'] and profile['onboarding']['build_verifier']==verifier)
+    sources=profile.get('lifecycle_sources',{})
+    _check({'application_id','submission_id'}<=sources.keys(),'Review both lifecycle identifiers')
+    result=compare(cfg['repository'],session,keys,tool)
+    _check(result['baseline']=='applied' and not result['differences'] and
+           result['approval_id']==profile['mapping_review']['approval_id'],'Apply receipt or current review missing')
+    evidence={'approval_id':result['approval_id'],'project_sha256':file_hash(project),
+              'runtime':tool.identity,'receipt_sha256':file_hash(session/'receipt.json'),
+              'gateway_sha256':file_hash(__file__)}
+    return tool,profile,evidence
+
+
+def approval_request(settings):
+    """Prepare the exact bytes to sign on the target. No credential lookup or connection."""
+    cfg=read_json(settings)
+    _settings(cfg)
+    _,_,evidence=_review(cfg)
+    return (json.dumps({'deployment':cfg,'evidence':evidence},sort_keys=True,indent=2,
+                       ensure_ascii=False,allow_nan=False)+'\n').encode('utf-8')
+
+
+def _store(c):
+    store=StateStore(c['state_file'])
+    tenant=_identity(c)
+    with store.connect() as db:
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('CREATE TABLE IF NOT EXISTS deployment (slot INTEGER PRIMARY KEY, tenant TEXT NOT NULL)')
+        row=db.execute('SELECT tenant FROM deployment WHERE slot=1').fetchone()
+        if row is None:
+            _check(not db.execute('SELECT 1 FROM loans LIMIT 1').fetchone(),'Unbound state database')
+            db.execute('INSERT INTO deployment VALUES (1,?)',(tenant,))
+        else:
+            _check(row[0]==tenant,'Wrong deployment state database')
+    return store
+
+
+def _institution_token():
+    return os.environ['LPA_ACCESS_TOKEN'],float(os.environ['LPA_EXPIRES_AT'])
+
+
+class Gateway:
+    """Trusted application boundary. Construct with institution-controlled paths and key."""
+    def __init__(self,authorization,release_public_key,token_provider=_institution_token):
+        self.path=Path(authorization)
+        self.key=release_public_key
+        self.provider=token_provider
+        self.tokens=None
+        self.last=None
+        self.lock=threading.Lock()
+
+    def _client(self):
+        raw=self.path.read_bytes()
+        verify_signature(self.key,self.path.with_suffix('.sig').read_bytes(),raw,'deployment')
+        approved=parse_json(raw.decode('utf-8'))
+        _check(set(approved)=={'deployment','evidence'})
+        c=approved['deployment']
+        policy=_settings(c)
+        tool,profile,evidence=_review(c)
+        _check(evidence==approved['evidence'],'Deployment evidence changed')
+        fingerprint=sha256(raw).digest()
+        with self.lock:
+            if fingerprint!=self.last:
+                self.tokens=_Tokens(c,self.provider)
+                self.last=fingerprint
+            tokens=self.tokens
+        return AssessmentClient(_CheckedToolkit(tool,c),profile,_Transport(c),tokens,
+                                _Clock(),_store(c),policy)
+
+    def dispatch(self,message):
+        _check(isinstance(message,dict))
+        op=message.get('operation')
+        client=self._client()
+        if op in ('submit','resubmit'):
+            _check(set(message) in ({'operation','application'},{'operation','application','context'}))
+            data=message['application']
+            _check(isinstance(data,dict) and not {'__lpa','__relationships'} & data.keys())
+            src=client.profile['lifecycle_sources']
+            key,operation=(resolve(src[k],data,data) for k in ('application_id','submission_id'))
+            _check(_text(key) and _text(operation),'Missing stable application or operation identifier')
+            if 'resubmission' in src:
+                _check(resolve(src['resubmission'],data,data) is (op=='resubmit'))
+            if op=='resubmit':
+                _check(client.store.get(key)['transactions'],'Cannot resubmit without prior state')
+            result=client.submit(key,data,operation,resubmit=op=='resubmit',context=message.get('context'))
+        else:
+            _check(op in ('poll','status','result') and set(message)=={'operation','application_id'})
+            key=message['application_id']
+            _check(_text(key))
+            result=client.poll(key) if op=='poll' else client.snapshot(key,include_values=op=='result')
+        out={'status':result['status']}
+        if result.get('transactions'):
+            tx=result['transactions'][-1]
+            if result['status']=='pending':
+                out['next_poll_at']=tx['next_poll_at']
+            if result['status'] in ('provider_poll_limit','poll_too_early','client_limit_reached'):
+                out.update(automatic_retry=False,review_required=True)
+            if op=='result' and result['status'] in ('completed','processing_error'):
+                out['results']=tx.get('results',{})
+                out['identifiers']=result.get('identifiers',{})
+        return out

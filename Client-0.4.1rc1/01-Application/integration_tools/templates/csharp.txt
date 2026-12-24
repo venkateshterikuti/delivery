@@ -1,0 +1,29 @@
+using System.Diagnostics;
+
+// Local CLI bridge; contains no network transport. Run from the scaffold directory.
+if (args.Length < 3) { Console.Error.WriteLine("Supply PYTHON CONFIG OPERATION and arguments."); return 2; }
+try
+{
+    var command = new ProcessStartInfo(args[0]) { UseShellExecute = false };
+    foreach (var value in new[] { "-m", "integration_tools", "--config", args[1] }) command.ArgumentList.Add(value);
+    string[] operation;
+    if (args[2] == "build" && args.Length == 6)
+        operation = new[] { "request-build", args[3], "--profile", Path.GetFullPath("profile.json"), "--out", args[4], "--report", args[5] };
+    else if (args[2] == "response" && args.Length == 6)
+        operation = new[] { "response-analyze", args[3], "--out", args[4], "--http-status", args[5] };
+    else if (args[2] == "replay" && args.Length == 5)
+        operation = new[] { "transaction-replay", args[3], "--out", args[4] };
+    else if (args[2] == "mock" && args.Length == 5)
+        operation = new[] { "mock-run", args[3], "--profile", Path.GetFullPath("profile.json"), "--out", args[4] };
+    else { Console.Error.WriteLine("Invalid operation or argument count."); return 2; }
+    foreach (var value in operation) command.ArgumentList.Add(value);
+    using var child = Process.Start(command);
+    if (child is null) return 2;
+    child.WaitForExit();
+    return child.ExitCode;
+}
+catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
+{
+    Console.Error.WriteLine("Unable to run local toolkit; check arguments and runtime installation.");
+    return 2;
+}
