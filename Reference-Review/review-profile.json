@@ -1,0 +1,23 @@
+{
+  "release": "6.1.00",
+  "position_to_company": {
+    "1": "5",
+    "2": "2",
+    "3": "3",
+    "4": "7"
+  },
+  "service_detail_id": "response.polling.service_detail",
+  "extension_sha256": "13510e670dd8a1a8fd8f78bf5788a0219cc671924c3efeb01f612ab6a2dc44f1",
+  "checks": {
+    "company_products": "0c1c4f2bfc2cd0fdbdf86f3c14f2f1565561fd7d9344a0e6334d74845da46787",
+    "affiliate_codes": "7e5bfe68262389f8b11228da1266ba0136442d5f3de3a8617ff3e406f8b89207",
+    "company_names": "efbbd40a186d29cc6f24e1ed24d9a2e3a20f5aacc9e52d27649a68a9001ff299",
+    "affiliate_names": "9cb0b8081c5ee4ec98b23c627c2851bcc2ce4683f794d6dc6ee2b02f9b6e514f",
+    "processing_error_codes": "1106fd410698855b29ba571891907c58839c9c3c62abcf751e1948139519f939",
+    "http_status_codes": "356365c46ae6a216ca182654e5b43c22236b9e5ddaa5f25609b6b4359a7e6ca6"
+  },
+  "baseline_sha256": {
+    "errors.json": "b7bf39eeeefa88e03155577560c5d9055530b6abb8b752fa06dcb6e677f9603a",
+    "credit-vendors.json": "7e037696aa2bdaabd773150b8b2f9fd128cafff9e1c7068f7471190b2d45334f"
+  }
+}
